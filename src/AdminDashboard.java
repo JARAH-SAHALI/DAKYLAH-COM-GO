@@ -4,7 +4,6 @@ import javax.swing.border.*;
 import javax.swing.table.*;
 
 
-
 public class AdminDashboard extends JFrame {
 
 
