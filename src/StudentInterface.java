@@ -420,7 +420,6 @@ public class StudentInterface extends JFrame {
             "icons/team/member3.png", "Valino, Kyle L."
         ));
 
-        // ADD SECTIONS
         content.add(hero);
         content.add(Box.createVerticalStrut(20));
         content.add(aboutSection);
