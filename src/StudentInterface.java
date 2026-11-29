@@ -1,3 +1,4 @@
+
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -5,18 +6,18 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.Image;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.io.File;
 import javax.swing.*;
-import javax.swing.plaf.basic.BasicScrollBarUI;
 import javax.swing.text.AbstractDocument;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
+import javax.swing.plaf.basic.BasicScrollBarUI;
 
 public class StudentInterface extends JFrame {
 
@@ -162,7 +163,7 @@ public class StudentInterface extends JFrame {
         pagePanel.revalidate();
         pagePanel.repaint();
     }
-                                                                            
+
     // STUDENT PAGE
     private JPanel createStudentPage() {
 
@@ -411,13 +412,18 @@ public class StudentInterface extends JFrame {
         teamPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         teamPanel.add(createTeamCard(
-            "icons/team/member1.png", "Sahali, Princess Jarah E."
+            "icons/team/member 1.png",
+            "Sahali, Princess Jarah E."
         ));
+
         teamPanel.add(createTeamCard(
-            "icons/team/member2.png", "Ramirez, Daniella V."
+            "icons/team/member 2.png",
+            "Ramirez, Daniella V."
         ));
+
         teamPanel.add(createTeamCard(
-            "icons/team/member3.png", "Valino, Kyle L."
+            "icons/team/member 3.png",
+            "Valino, Kyle L."
         ));
 
         // ADD SECTIONS
@@ -572,13 +578,19 @@ public class StudentInterface extends JFrame {
         photo.setHorizontalAlignment(SwingConstants.CENTER);
 
         File file = new File(imagePath);
+
         if (file.exists()) {
+
             ImageIcon original = new ImageIcon(imagePath);
+
             Image scaled = original.getImage().getScaledInstance(
                 130, 130, Image.SCALE_SMOOTH
             );
+
             photo.setIcon(new ImageIcon(scaled));
+
         } else {
+
             photo.setText("PHOTO");
             photo.setOpaque(true);
             photo.setBackground(SIDEBAR);
@@ -586,21 +598,33 @@ public class StudentInterface extends JFrame {
             photo.setFont(new Font("Arial", Font.BOLD, 15));
         }
 
-        JLabel name = new JLabel(memberName);
-        name.setFont(new Font("Arial", Font.BOLD, 15));
+        // CENTERED DEVELOPER NAME
+        JLabel name = new JLabel(
+            "<html><div style='text-align:center;'>"
+            + memberName
+            + "</div></html>",
+            SwingConstants.CENTER
+        );
+
+        name.setFont(new Font("Arial", Font.BOLD, 13));
         name.setForeground(DARK);
         name.setAlignmentX(Component.CENTER_ALIGNMENT);
+        name.setHorizontalAlignment(SwingConstants.CENTER);
+        name.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
 
+        // DEVELOPER ROLE
         JLabel role = new JLabel("Developer");
         role.setFont(new Font("Arial", Font.PLAIN, 12));
         role.setForeground(GREEN);
         role.setAlignmentX(Component.CENTER_ALIGNMENT);
+        role.setHorizontalAlignment(SwingConstants.CENTER);
 
         card.add(photo);
         card.add(Box.createVerticalStrut(12));
         card.add(name);
         card.add(Box.createVerticalStrut(4));
         card.add(role);
+
         return card;
     }
 
@@ -689,95 +713,213 @@ public class StudentInterface extends JFrame {
         return label;
     }
 
-    // STUDENT INFORMATION POP-UP (CUSTOM DESIGN)
+    // STUDENT INFORMATION POP-UP
     private void showStudentForm(int index) {
+
         JTextField nameField = styledTextField("First   M.I.   Last");
         JTextField srCodeField = styledTextField("e.g., 25-03175");
-        ((AbstractDocument) srCodeField.getDocument()).setDocumentFilter(new NumericDocumentFilter());
 
-        JComboBox<String> timeInHour = new JComboBox<>(createHourOptions());
-        JComboBox<String> timeInMinute = new JComboBox<>(createMinuteOptions());
-        JComboBox<String> timeInPeriod = new JComboBox<>(new String[]{"AM", "PM"});
-        timeInHour.setSelectedItem("02"); timeInMinute.setSelectedItem("00"); timeInPeriod.setSelectedItem("PM");
-        JPanel timeInPicker = createTimePicker(timeInHour, timeInMinute, timeInPeriod);
+        ((AbstractDocument) srCodeField.getDocument())
+            .setDocumentFilter(new NumericDocumentFilter());
 
-        JComboBox<String> timeOutHour = new JComboBox<>(createHourOptions());
-        JComboBox<String> timeOutMinute = new JComboBox<>(createMinuteOptions());
-        JComboBox<String> timeOutPeriod = new JComboBox<>(new String[]{"AM", "PM"});
-        timeOutHour.setSelectedItem("03"); timeOutMinute.setSelectedItem("00"); timeOutPeriod.setSelectedItem("PM");
-        JPanel timeOutPicker = createTimePicker(timeOutHour, timeOutMinute, timeOutPeriod);
+        JComboBox<String> timeInHour =
+            new JComboBox<>(createHourOptions());
+
+        JComboBox<String> timeInMinute =
+            new JComboBox<>(createMinuteOptions());
+
+        JComboBox<String> timeInPeriod =
+            new JComboBox<>(new String[]{"AM", "PM"});
+
+        timeInHour.setSelectedItem("02");
+        timeInMinute.setSelectedItem("00");
+        timeInPeriod.setSelectedItem("PM");
+
+        JPanel timeInPicker = createTimePicker(
+            timeInHour,
+            timeInMinute,
+            timeInPeriod
+        );
+
+        JComboBox<String> timeOutHour =
+            new JComboBox<>(createHourOptions());
+
+        JComboBox<String> timeOutMinute =
+            new JComboBox<>(createMinuteOptions());
+
+        JComboBox<String> timeOutPeriod =
+            new JComboBox<>(new String[]{"AM", "PM"});
+
+        timeOutHour.setSelectedItem("03");
+        timeOutMinute.setSelectedItem("00");
+        timeOutPeriod.setSelectedItem("PM");
+
+        JPanel timeOutPicker = createTimePicker(
+            timeOutHour,
+            timeOutMinute,
+            timeOutPeriod
+        );
 
         JPanel form = new JPanel(new GridLayout(4, 2, 14, 16));
         form.setBackground(CREAM);
         form.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
         form.setPreferredSize(new Dimension(510, 235));
-        form.add(createFormLabel("Student Name:", "name.png")); form.add(nameField);
-        form.add(createFormLabel("Student Number:", "student-id.png")); form.add(srCodeField);
-        form.add(createFormLabel("Time In:", "time-in.png")); form.add(timeInPicker);
-        form.add(createFormLabel("Expected Time Out:", "time-out.png")); form.add(timeOutPicker);
 
-        JDialog dialog = createStyledDialog("Student Information - PC-" + String.format("%02d", index + 1));
+        form.add(createFormLabel("Student Name:", "name.png"));
+        form.add(nameField);
+
+        form.add(createFormLabel("Student Number:", "student-id.png"));
+        form.add(srCodeField);
+
+        form.add(createFormLabel("Time In:", "time-in.png"));
+        form.add(timeInPicker);
+
+        form.add(createFormLabel("Expected Time Out:", "time-out.png"));
+        form.add(timeOutPicker);
+
+        JDialog dialog = createStyledDialog(
+            "Student Information - PC-"
+            + String.format("%02d", index + 1)
+        );
+
         JPanel content = dialogContent();
-        content.add(dialogHeader("Student Information", "Enter your details to reserve a computer."));
+
+        content.add(dialogHeader(
+            "Student Information",
+            "Enter your details to reserve a computer."
+        ));
+
         content.add(form);
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 12));
+
+        JPanel buttons = new JPanel(
+            new FlowLayout(FlowLayout.RIGHT, 10, 12)
+        );
+
         buttons.setBackground(CREAM);
+
         JButton cancel = styledButton("Cancel", SIDEBAR);
         JButton submit = styledButton("Continue", PINK);
-        buttons.add(cancel); buttons.add(submit);
+
+        buttons.add(cancel);
+        buttons.add(submit);
+
         content.add(buttons);
         dialog.setContentPane(content);
+
         final boolean[] accepted = {false};
+
         cancel.addActionListener(e -> dialog.dispose());
+
         submit.addActionListener(e -> {
-            if (nameField.getText().trim().isEmpty() || srCodeField.getText().trim().isEmpty()) {
-                showStyledMessage("Please complete all required information.", "Incomplete Information", "⚠", ORANGE);
+
+            if (nameField.getText().trim().isEmpty()
+                || srCodeField.getText().trim().isEmpty()) {
+
+                showStyledMessage(
+                    "Please complete all required information.",
+                    "Incomplete Information",
+                    "⚠",
+                    ORANGE
+                );
+
                 return;
             }
+
             accepted[0] = true;
             dialog.dispose();
         });
-        dialog.pack(); dialog.setLocationRelativeTo(this); dialog.setVisible(true);
-        if (!accepted[0]) return;
+
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+
+        if (!accepted[0]) {
+            return;
+        }
 
         String studentName = nameField.getText().trim();
         String srCode = srCodeField.getText().trim();
-        String timeIn = timeInHour.getSelectedItem() + ":" + timeInMinute.getSelectedItem() + " " + timeInPeriod.getSelectedItem();
-        String expectedTimeOut = timeOutHour.getSelectedItem() + ":" + timeOutMinute.getSelectedItem() + " " + timeOutPeriod.getSelectedItem();
+
+        String timeIn =
+            timeInHour.getSelectedItem() + ":"
+            + timeInMinute.getSelectedItem() + " "
+            + timeInPeriod.getSelectedItem();
+
+        String expectedTimeOut =
+            timeOutHour.getSelectedItem() + ":"
+            + timeOutMinute.getSelectedItem() + " "
+            + timeOutPeriod.getSelectedItem();
 
         JPanel summary = new JPanel(new GridLayout(0, 1, 5, 7));
         summary.setBackground(CREAM);
-        summary.setBorder(BorderFactory.createEmptyBorder(18, 24, 18, 24));
+        summary.setBorder(
+            BorderFactory.createEmptyBorder(18, 24, 18, 24)
+        );
+
         addSummaryLine(summary, "Student", studentName);
         addSummaryLine(summary, "Student Number", srCode);
-        addSummaryLine(summary, "Computer", "PC-" + String.format("%02d", index + 1));
+        addSummaryLine(
+            summary,
+            "Computer",
+            "PC-" + String.format("%02d", index + 1)
+        );
         addSummaryLine(summary, "Time In", timeIn);
         addSummaryLine(summary, "Expected Time Out", expectedTimeOut);
 
-        if (!showStyledConfirm(summary, "Confirm Usage", "Please review your computer usage details.")) return;
+        if (!showStyledConfirm(
+            summary,
+            "Confirm Usage",
+            "Please review your computer usage details."
+        )) {
+            return;
+        }
 
-        statusLabels[index].setText("Occupied"); statusLabels[index].setForeground(RED);
-        availabilityLabels[index].setText("Until: " + expectedTimeOut);
-        selectButtons[index].setEnabled(false); selectButtons[index].setText("Occupied");
-        computerCards[index].setBackground(new Color(255, 245, 230));
+        statusLabels[index].setText("Occupied");
+        statusLabels[index].setForeground(RED);
+
+        availabilityLabels[index].setText(
+            "Until: " + expectedTimeOut
+        );
+
+        selectButtons[index].setEnabled(false);
+        selectButtons[index].setText("Occupied");
+
+        computerCards[index].setBackground(
+            new Color(255, 245, 230)
+        );
+
         updateSummary();
-        showStyledMessage("Computer successfully assigned!", "Success", "✔", GREEN);
+
+        showStyledMessage(
+            "Computer successfully assigned!",
+            "Success",
+            "✔",
+            GREEN
+        );
     }
 
     // CUSTOM POP-UP HELPERS
     private JTextField styledTextField(String placeholder) {
+
         JTextField field = new PlaceholderTextField(placeholder, 15);
+
         field.setFont(new Font("Arial", Font.PLAIN, 14));
         field.setBackground(Color.WHITE);
         field.setForeground(DARK);
+
         field.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(205, 220, 200), 1),
-            BorderFactory.createEmptyBorder(8, 10, 8, 10)));
+            BorderFactory.createLineBorder(
+                new Color(205, 220, 200), 1
+            ),
+            BorderFactory.createEmptyBorder(8, 10, 8, 10)
+        ));
+
         return field;
     }
 
-    // Draws hint text without putting it into the actual field value.
+    // PLACEHOLDER TEXT FIELD
     private class PlaceholderTextField extends JTextField {
+
         private final String placeholder;
 
         PlaceholderTextField(String placeholder, int columns) {
@@ -787,61 +929,129 @@ public class StudentInterface extends JFrame {
 
         @Override
         protected void paintComponent(Graphics g) {
+
             super.paintComponent(g);
+
             if (getText().isEmpty() && !placeholder.isEmpty()) {
+
                 Graphics copy = g.create();
+
                 copy.setColor(new Color(155, 160, 150));
                 copy.setFont(getFont().deriveFont(Font.PLAIN, 11f));
-                copy.drawString(placeholder, getInsets().left,
-                    getHeight() / 2 + getFontMetrics(getFont()).getAscent() / 2 - 2);
+
+                copy.drawString(
+                    placeholder,
+                    getInsets().left,
+                    getHeight() / 2
+                    + getFontMetrics(getFont()).getAscent() / 2 - 2
+                );
+
                 copy.dispose();
             }
         }
     }
 
+    // BUTTON DESIGN
     private JButton styledButton(String text, Color color) {
+
         JButton button = new JButton(text);
+
         button.setFont(new Font("Arial", Font.BOLD, 13));
-        button.setForeground(DARK); button.setBackground(color);
-        button.setFocusPainted(false); button.setBorderPainted(false);
-        button.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
-        button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        button.setForeground(DARK);
+        button.setBackground(color);
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+
+        button.setBorder(
+            BorderFactory.createEmptyBorder(10, 20, 10, 20)
+        );
+
+        button.setCursor(
+            java.awt.Cursor.getPredefinedCursor(
+                java.awt.Cursor.HAND_CURSOR
+            )
+        );
+
         return button;
     }
 
+    // CREATE CUSTOM DIALOG
     private JDialog createStyledDialog(String title) {
+
         JDialog dialog = new JDialog(this, title, true);
+
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
         dialog.setBackground(CREAM);
+
         return dialog;
     }
 
+    // DIALOG CONTENT
     private JPanel dialogContent() {
-        JPanel panel = new JPanel(); panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+        JPanel panel = new JPanel();
+
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBackground(CREAM);
+
         panel.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(205, 220, 200), 1),
-            BorderFactory.createEmptyBorder(18, 18, 12, 18)));
+            BorderFactory.createLineBorder(
+                new Color(205, 220, 200), 1
+            ),
+            BorderFactory.createEmptyBorder(18, 18, 12, 18)
+        ));
+
         return panel;
     }
 
+    // DIALOG HEADER
     private JPanel dialogHeader(String title, String subtitle) {
-        JPanel header = new JPanel(); header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+
+        JPanel header = new JPanel();
+
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
         header.setBackground(new Color(230, 242, 225));
-        header.setBorder(BorderFactory.createEmptyBorder(18, 24, 16, 24));
-        JLabel titleLabel = new JLabel(title); titleLabel.setFont(new Font("Arial", Font.BOLD, 20)); titleLabel.setForeground(DARK);
-        JLabel subLabel = new JLabel(subtitle); subLabel.setFont(new Font("Arial", Font.PLAIN, 13)); subLabel.setForeground(DARK);
-        titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT); subLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        header.add(titleLabel); header.add(Box.createVerticalStrut(6)); header.add(subLabel);
+
+        header.setBorder(
+            BorderFactory.createEmptyBorder(18, 24, 16, 24)
+        );
+
+        JLabel titleLabel = new JLabel(title);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 20));
+        titleLabel.setForeground(DARK);
+
+        JLabel subLabel = new JLabel(subtitle);
+        subLabel.setFont(new Font("Arial", Font.PLAIN, 13));
+        subLabel.setForeground(DARK);
+
+        titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        header.add(titleLabel);
+        header.add(Box.createVerticalStrut(6));
+        header.add(subLabel);
+
         return header;
     }
 
-    private void addSummaryLine(JPanel panel, String label, String value) {
+    // ADD SUMMARY LINE
+    private void addSummaryLine(
+        JPanel panel,
+        String label,
+        String value
+    ) {
+
         JPanel row = new JPanel(new BorderLayout(18, 0));
+
         row.setBackground(Color.WHITE);
+
         row.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(235, 235, 225)),
-            BorderFactory.createEmptyBorder(10, 18, 10, 18)));
+            BorderFactory.createMatteBorder(
+                0, 0, 1, 0,
+                new Color(235, 235, 225)
+            ),
+            BorderFactory.createEmptyBorder(10, 18, 10, 18)
+        ));
 
         JLabel labelText = new JLabel(label);
         labelText.setFont(new Font("Arial", Font.BOLD, 14));
@@ -854,29 +1064,53 @@ public class StudentInterface extends JFrame {
 
         row.add(labelText, BorderLayout.WEST);
         row.add(valueText, BorderLayout.EAST);
+
         panel.add(row);
     }
 
-    private boolean showStyledConfirm(JPanel details, String title, String subtitle) {
+    // CONFIRMATION DIALOG
+    private boolean showStyledConfirm(
+        JPanel details,
+        String title,
+        String subtitle
+    ) {
+
         JDialog dialog = createStyledDialog(title);
 
         JPanel content = new JPanel(new BorderLayout(0, 18));
+
         content.setBackground(CREAM);
+
         content.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(205, 220, 200), 1),
-            BorderFactory.createEmptyBorder(22, 26, 18, 26)));
+            BorderFactory.createLineBorder(
+                new Color(205, 220, 200), 1
+            ),
+            BorderFactory.createEmptyBorder(22, 26, 18, 26)
+        ));
 
         JPanel header = new JPanel();
+
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
         header.setBackground(new Color(230, 242, 225));
-        header.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
 
-        JLabel titleLabel = new JLabel(title, SwingConstants.CENTER);
+        header.setBorder(
+            BorderFactory.createEmptyBorder(18, 20, 18, 20)
+        );
+
+        JLabel titleLabel = new JLabel(
+            title,
+            SwingConstants.CENTER
+        );
+
         titleLabel.setFont(new Font("Arial", Font.BOLD, 27));
         titleLabel.setForeground(DARK);
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel subtitleLabel = new JLabel(subtitle, SwingConstants.CENTER);
+        JLabel subtitleLabel = new JLabel(
+            subtitle,
+            SwingConstants.CENTER
+        );
+
         subtitleLabel.setFont(new Font("Arial", Font.PLAIN, 16));
         subtitleLabel.setForeground(DARK);
         subtitleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -886,54 +1120,124 @@ public class StudentInterface extends JFrame {
         header.add(subtitleLabel);
 
         details.setBackground(Color.WHITE);
-        details.setBorder(BorderFactory.createLineBorder(new Color(225, 232, 218), 1));
+
+        details.setBorder(
+            BorderFactory.createLineBorder(
+                new Color(225, 232, 218), 1
+            )
+        );
 
         JPanel detailsWrap = new JPanel(new BorderLayout());
+
         detailsWrap.setBackground(CREAM);
-        detailsWrap.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
+
+        detailsWrap.setBorder(
+            BorderFactory.createEmptyBorder(0, 8, 0, 8)
+        );
+
         detailsWrap.add(details, BorderLayout.CENTER);
 
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 4));
+        JPanel buttons = new JPanel(
+            new FlowLayout(FlowLayout.CENTER, 14, 4)
+        );
+
         buttons.setBackground(CREAM);
+
         JButton cancel = styledButton("Cancel", SIDEBAR);
         JButton confirm = styledButton("Confirm", PINK);
+
         cancel.setPreferredSize(new Dimension(125, 42));
         confirm.setPreferredSize(new Dimension(135, 42));
+
         buttons.add(cancel);
         buttons.add(confirm);
 
         content.add(header, BorderLayout.NORTH);
         content.add(detailsWrap, BorderLayout.CENTER);
         content.add(buttons, BorderLayout.SOUTH);
+
         dialog.setContentPane(content);
 
         final boolean[] answer = {false};
+
         cancel.addActionListener(e -> dialog.dispose());
-        confirm.addActionListener(e -> { answer[0] = true; dialog.dispose(); });
+
+        confirm.addActionListener(e -> {
+            answer[0] = true;
+            dialog.dispose();
+        });
 
         dialog.setSize(650, 490);
         dialog.setMinimumSize(new Dimension(620, 470));
         dialog.setResizable(false);
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
+
         return answer[0];
     }
 
-    private void showStyledMessage(String message, String title, String symbol, Color accent) {
+    // CUSTOM MESSAGE DIALOG
+    private void showStyledMessage(
+        String message,
+        String title,
+        String symbol,
+        Color accent
+    ) {
+
         JDialog dialog = createStyledDialog(title);
+
         JPanel content = dialogContent();
-        JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 14)); header.setBackground(CREAM);
-        JLabel icon = new JLabel(symbol, SwingConstants.CENTER);
-        icon.setFont(new Font("Segoe UI Symbol", Font.BOLD, 30));
+
+        JPanel header = new JPanel(
+            new FlowLayout(FlowLayout.LEFT, 14, 14)
+        );
+
+        header.setBackground(CREAM);
+
+        JLabel icon = new JLabel(
+            symbol,
+            SwingConstants.CENTER
+        );
+
+        icon.setFont(
+            new Font("Segoe UI Symbol", Font.BOLD, 30)
+        );
+
         icon.setForeground(accent);
         icon.setPreferredSize(new Dimension(42, 42));
-        JLabel text = new JLabel("<html><div style='width:300px;'>" + message + "</div></html>");
-        text.setFont(new Font("Arial", Font.PLAIN, 15)); text.setForeground(DARK);
-        header.add(icon); header.add(text); content.add(header);
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10)); buttons.setBackground(CREAM);
-        JButton ok = styledButton("OK", PINK); buttons.add(ok); content.add(buttons); dialog.setContentPane(content);
+
+        JLabel text = new JLabel(
+            "<html><div style='width:300px;'>"
+            + message
+            + "</div></html>"
+        );
+
+        text.setFont(new Font("Arial", Font.PLAIN, 15));
+        text.setForeground(DARK);
+
+        header.add(icon);
+        header.add(text);
+
+        content.add(header);
+
+        JPanel buttons = new JPanel(
+            new FlowLayout(FlowLayout.RIGHT, 10, 10)
+        );
+
+        buttons.setBackground(CREAM);
+
+        JButton ok = styledButton("OK", PINK);
+
+        buttons.add(ok);
+        content.add(buttons);
+
+        dialog.setContentPane(content);
+
         ok.addActionListener(e -> dialog.dispose());
-        dialog.pack(); dialog.setLocationRelativeTo(this); dialog.setVisible(true);
+
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
     }
 
     // CREATE A SOFT SAGE-STYLE TIME PICKER
@@ -942,15 +1246,19 @@ public class StudentInterface extends JFrame {
         JComboBox<String> minute,
         JComboBox<String> period
     ) {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 3, 0));
+
+        JPanel panel = new JPanel(
+            new FlowLayout(FlowLayout.LEFT, 3, 0)
+        );
+
         panel.setBackground(CREAM);
 
-        // Compact sizing so the complete picker fits comfortably in the form.
         styleTimeCombo(hour, 58);
         styleTimeCombo(minute, 58);
         styleTimeCombo(period, 68);
 
         JLabel colon = new JLabel(":");
+
         colon.setFont(new Font("Arial", Font.BOLD, 18));
         colon.setForeground(DARK);
 
@@ -958,23 +1266,34 @@ public class StudentInterface extends JFrame {
         panel.add(colon);
         panel.add(minute);
         panel.add(period);
+
         panel.setPreferredSize(new Dimension(205, 38));
+
         return panel;
     }
 
-    // STYLE COMBO BOXES WITHOUT REPLACING THE DEFAULT VALUE RENDERER
-    private void styleTimeCombo(JComboBox<String> combo, int width) {
+    // STYLE TIME COMBO BOXES
+    private void styleTimeCombo(
+        JComboBox<String> combo,
+        int width
+    ) {
+
         combo.setPreferredSize(new Dimension(width, 34));
         combo.setMinimumSize(new Dimension(width, 34));
         combo.setMaximumSize(new Dimension(width, 34));
+
         combo.setFont(new Font("Arial", Font.BOLD, 15));
         combo.setForeground(DARK);
         combo.setBackground(new Color(238, 245, 233));
         combo.setOpaque(true);
         combo.setMaximumRowCount(8);
-        combo.setBorder(BorderFactory.createLineBorder(new Color(190, 210, 185), 1));
-        // Keep Swing's default renderer: custom renderers were causing selected
-        // values to be clipped and displayed as ellipses on some systems.
+
+        combo.setBorder(
+            BorderFactory.createLineBorder(
+                new Color(190, 210, 185), 1
+            )
+        );
+
         combo.setRenderer(new DefaultListCellRenderer());
     }
 
@@ -1002,7 +1321,7 @@ public class StudentInterface extends JFrame {
         return minutes;
     }
 
-    // ALLOW NUMBERS ONLY
+    // ALLOW NUMBERS, SPACES, PERIODS, AND HYPHENS
     private class NumericDocumentFilter extends DocumentFilter {
 
         @Override
@@ -1058,7 +1377,6 @@ public class StudentInterface extends JFrame {
         defectiveCount.setText("Defective  " + defective);
     }
 
-    
     // MARK COMPUTER AS DEFECTIVE
     public void setComputerDefective(int index) {
 
@@ -1081,10 +1399,7 @@ public class StudentInterface extends JFrame {
         updateSummary();
     }
 
-    // ==========================================
     // LOAD AND RESIZE PNG ICONS
-    // ==========================================
-
     private ImageIcon loadIcon(
         String fileName,
         int width,

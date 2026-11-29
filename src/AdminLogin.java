@@ -1,4 +1,3 @@
-
 import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.*;
@@ -8,15 +7,16 @@ public class AdminLogin extends JFrame {
     private final Color BG = new Color(250, 244, 241);
     private final Color GREEN = new Color(224, 233, 207);
     private final Color CARD = new Color(255, 252, 249);
-    private final Color PINK = new Color(244, 190, 202);
+    private final Color PINK = new Color(232, 183, 198);
+    private final Color PINK_HOVER = PINK;
     private final Color DARK = new Color(48, 57, 43);
     private final Color MUTED = new Color(110, 125, 100);
+    private final Color FIELD_BORDER = new Color(210, 218, 201);
 
     private JTextField usernameField;
     private JPasswordField passwordField;
 
     public AdminLogin() {
-
         setTitle("Com & Go - Admin Login");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
@@ -25,255 +25,277 @@ public class AdminLogin extends JFrame {
         JPanel mainPanel = new JPanel(new GridLayout(1, 2));
         mainPanel.setBackground(BG);
 
-        // LEFT PANEL
+        // LEFT BRANDING PANEL
         JPanel leftPanel = new JPanel(new GridBagLayout());
         leftPanel.setBackground(BG);
-
         JPanel branding = new JPanel();
         branding.setLayout(new BoxLayout(branding, BoxLayout.Y_AXIS));
         branding.setBackground(BG);
 
-        // LOGO
-        ImageIcon originalLogo = new ImageIcon("icons/logo.png");
-
-        JLabel logoImage;
-
-        if (originalLogo.getIconWidth() > 0) {
-            Image scaledImage = originalLogo.getImage().getScaledInstance(
-                190, 190, Image.SCALE_SMOOTH
-            );
-            logoImage = new JLabel(new ImageIcon(scaledImage));
-        } else {
-            logoImage = new JLabel("COM & GO");
-            logoImage.setFont(new Font("SansSerif", Font.BOLD, 35));
-            logoImage.setForeground(DARK);
-        }
-
+        JLabel logoImage = loadLogo();
         logoImage.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // SYSTEM NAME
         JLabel systemName = new JLabel("COM & GO");
-        systemName.setFont(new Font("SansSerif", Font.BOLD, 38));
+        systemName.setFont(new Font("SansSerif", Font.BOLD, 40));
         systemName.setForeground(DARK);
         systemName.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // TAGLINE
+        JPanel accentLine = new JPanel();
+        accentLine.setBackground(PINK);
+        accentLine.setPreferredSize(new Dimension(82, 5));
+        accentLine.setMaximumSize(new Dimension(82, 5));
+        accentLine.setAlignmentX(Component.CENTER_ALIGNMENT);
+
         JLabel tagline = new JLabel("COMPUTER LABORATORY");
-        tagline.setFont(new Font("SansSerif", Font.BOLD, 13));
+        tagline.setFont(new Font("SansSerif", Font.BOLD, 14));
         tagline.setForeground(MUTED);
         tagline.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // DESCRIPTION
         JLabel description = new JLabel(
-            "<html><div style='text-align:center;'>"
+            "<html><div style='text-align:center; line-height:1.5;'>"
             + "Computer Laboratory Monitoring<br>"
             + "and Student Usage Management System"
             + "</div></html>"
         );
-
-        description.setFont(new Font("SansSerif", Font.PLAIN, 16));
+        description.setFont(new Font("SansSerif", Font.PLAIN, 17));
         description.setForeground(DARK);
         description.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // DECORATIVE LINE
-        JPanel accentLine = new JPanel();
-        accentLine.setBackground(PINK);
-        accentLine.setMaximumSize(new Dimension(65, 5));
-        accentLine.setPreferredSize(new Dimension(65, 5));
-        accentLine.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        // LEFT PANEL CONTENT
         branding.add(logoImage);
-        branding.add(Box.createVerticalStrut(10));
+        branding.add(Box.createVerticalStrut(14));
         branding.add(systemName);
-        branding.add(Box.createVerticalStrut(10));
+        branding.add(Box.createVerticalStrut(13));
         branding.add(accentLine);
-        branding.add(Box.createVerticalStrut(18));
+        branding.add(Box.createVerticalStrut(22));
         branding.add(tagline);
-        branding.add(Box.createVerticalStrut(15));
+        branding.add(Box.createVerticalStrut(16));
         branding.add(description);
-
         leftPanel.add(branding);
 
-        // RIGHT PANEL
+        // RIGHT LOGIN PANEL
         JPanel rightPanel = new JPanel(new GridBagLayout());
         rightPanel.setBackground(GREEN);
 
-        // LOGIN CARD
         JPanel loginCard = new JPanel();
         loginCard.setLayout(new BoxLayout(loginCard, BoxLayout.Y_AXIS));
         loginCard.setBackground(CARD);
-        loginCard.setBorder(new EmptyBorder(45, 45, 40, 45));
-        loginCard.setPreferredSize(new Dimension(430, 520));
+        loginCard.setBorder(new CompoundBorder(
+            new LineBorder(new Color(236, 232, 222), 1, true),
+            new EmptyBorder(42, 48, 38, 48)
+        ));
+        loginCard.setPreferredSize(new Dimension(490, 585));
 
-        // ADMIN ICON
-        JLabel adminIcon = new JLabel("ADMINISTRATOR");
-        adminIcon.setFont(new Font("SansSerif", Font.BOLD, 11));
-        adminIcon.setForeground(MUTED);
-        adminIcon.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel adminTag = new JLabel("ADMINISTRATOR");
+        adminTag.setFont(new Font("SansSerif", Font.BOLD, 12));
+        adminTag.setForeground(MUTED);
+        adminTag.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // TITLE
         JLabel loginTitle = new JLabel("Welcome Back!");
-        loginTitle.setFont(new Font("SansSerif", Font.BOLD, 30));
+        loginTitle.setFont(new Font("SansSerif", Font.BOLD, 34));
         loginTitle.setForeground(DARK);
         loginTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // SUBTITLE
         JLabel loginSubtitle = new JLabel("Sign in to access your dashboard");
-        loginSubtitle.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        loginSubtitle.setFont(new Font("SansSerif", Font.PLAIN, 14));
         loginSubtitle.setForeground(MUTED);
         loginSubtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // USERNAME
-        JLabel usernameLabel = createLabel("Username");
-        usernameField = createField();
+        usernameField = createField("Enter your username");
+        passwordField = createPasswordField("Enter your password");
 
-        // PASSWORD
-        JLabel passwordLabel = createLabel("Password");
-        passwordField = new JPasswordField();
-        styleField(passwordField);
-
-        // SHOW PASSWORD
         JCheckBox showPassword = new JCheckBox("Show password");
         showPassword.setFont(new Font("SansSerif", Font.PLAIN, 12));
         showPassword.setForeground(DARK);
         showPassword.setBackground(CARD);
-        showPassword.setAlignmentX(Component.CENTER_ALIGNMENT);
         showPassword.setFocusPainted(false);
+        showPassword.setAlignmentX(Component.CENTER_ALIGNMENT);
+        showPassword.setHorizontalAlignment(SwingConstants.CENTER);
 
-        passwordField.setEchoChar('•');
+        JPanel showPasswordPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        showPasswordPanel.setBackground(CARD);
+        showPasswordPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        showPasswordPanel.setMaximumSize(new Dimension(350, 28));
+        showPasswordPanel.add(showPassword);
+        passwordField.setEchoChar('\u2022');
+        showPassword.addActionListener(e -> passwordField.setEchoChar(
+            showPassword.isSelected() ? (char) 0 : '\u2022'
+        ));
 
-        showPassword.addActionListener(e -> {
-            passwordField.setEchoChar(
-                showPassword.isSelected() ? (char) 0 : '•'
-            );
-        });
-
-        // LOGIN BUTTON
         JButton loginButton = new JButton("Sign In");
-        loginButton.setFont(new Font("SansSerif", Font.BOLD, 15));
+        loginButton.setFont(new Font("SansSerif", Font.BOLD, 16));
         loginButton.setForeground(DARK);
         loginButton.setBackground(PINK);
         loginButton.setFocusPainted(false);
-        loginButton.setBorder(new EmptyBorder(12, 20, 12, 20));
-        loginButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        loginButton.setBorder(new EmptyBorder(13, 20, 13, 20));
+        loginButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         loginButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        loginButton.setMaximumSize(new Dimension(340, 48));
-        loginButton.setPreferredSize(new Dimension(340, 48));
-
+        loginButton.setMaximumSize(new Dimension(350, 50));
+        loginButton.setPreferredSize(new Dimension(350, 50));
+        loginButton.setMinimumSize(new Dimension(350, 50));
         loginButton.addActionListener(e -> login());
+        loginButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseEntered(java.awt.event.MouseEvent e) {
+                loginButton.setBackground(PINK);
+            }
+            @Override public void mouseExited(java.awt.event.MouseEvent e) {
+                loginButton.setBackground(PINK);
+            }
+        });
 
-        // ENTER KEY LOGIN
         usernameField.addActionListener(e -> passwordField.requestFocus());
         passwordField.addActionListener(e -> login());
 
-        // FOOTER
         JLabel footer = new JLabel("COM & GO");
         footer.setFont(new Font("SansSerif", Font.BOLD, 11));
         footer.setForeground(MUTED);
         footer.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // ADD TO CARD
-        loginCard.add(adminIcon);
-        loginCard.add(Box.createVerticalStrut(15));
+        loginCard.add(adminTag);
+        loginCard.add(Box.createVerticalStrut(17));
         loginCard.add(loginTitle);
-        loginCard.add(Box.createVerticalStrut(8));
+        loginCard.add(Box.createVerticalStrut(9));
         loginCard.add(loginSubtitle);
-        loginCard.add(Box.createVerticalStrut(35));
+        loginCard.add(Box.createVerticalStrut(36));
 
-        loginCard.add(usernameLabel);
-        loginCard.add(Box.createVerticalStrut(8));
-        loginCard.add(usernameField);
+        loginCard.add(createFieldGroup("Username", usernameField));
         loginCard.add(Box.createVerticalStrut(22));
-
-        loginCard.add(passwordLabel);
-        loginCard.add(Box.createVerticalStrut(8));
-        loginCard.add(passwordField);
-        loginCard.add(Box.createVerticalStrut(10));
-
-        loginCard.add(showPassword);
-        loginCard.add(Box.createVerticalStrut(25));
-
+        loginCard.add(createFieldGroup("Password", passwordField));
+        loginCard.add(Box.createVerticalStrut(9));
+        loginCard.add(showPasswordPanel);
+        loginCard.add(Box.createVerticalStrut(26));
         loginCard.add(loginButton);
-        loginCard.add(Box.createVerticalStrut(30));
+        loginCard.add(Box.createVerticalStrut(29));
         loginCard.add(footer);
 
         rightPanel.add(loginCard);
-
-        // MAIN LAYOUT
         mainPanel.add(leftPanel);
         mainPanel.add(rightPanel);
-
         add(mainPanel);
         setLocationRelativeTo(null);
     }
 
-    // LABEL STYLE
-    private JLabel createLabel(String text) {
-
-        JLabel label = new JLabel(text);
-        label.setFont(new Font("SansSerif", Font.BOLD, 13));
-        label.setForeground(DARK);
-        label.setAlignmentX(Component.CENTER_ALIGNMENT);
-        label.setHorizontalAlignment(SwingConstants.CENTER);
-
-        return label;
+    private JLabel loadLogo() {
+        ImageIcon icon = new ImageIcon("icons/logo.png");
+        if (icon.getIconWidth() > 0) {
+            Image image = icon.getImage().getScaledInstance(180, 180, Image.SCALE_SMOOTH);
+            return new JLabel(new ImageIcon(image));
+        }
+        JLabel fallback = new JLabel("COM & GO");
+        fallback.setFont(new Font("SansSerif", Font.BOLD, 32));
+        fallback.setForeground(DARK);
+        return fallback;
     }
 
-    private JTextField createField() {
+    private JPanel createFieldGroup(String labelText, JTextField field) {
+        JPanel group = new JPanel();
+        group.setLayout(new BoxLayout(group, BoxLayout.Y_AXIS));
+        group.setBackground(CARD);
+        group.setAlignmentX(Component.CENTER_ALIGNMENT);
+        group.setMaximumSize(new Dimension(350, 75));
 
+        JLabel label = new JLabel(labelText);
+        label.setFont(new Font("SansSerif", Font.BOLD, 13));
+        label.setForeground(DARK);
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        field.setAlignmentX(Component.LEFT_ALIGNMENT);
+        group.add(label);
+        group.add(Box.createVerticalStrut(8));
+        group.add(field);
+        return group;
+    }
+
+    private JTextField createField(String placeholder) {
         JTextField field = new JTextField();
         styleField(field);
+        addPlaceholder(field, placeholder);
+        return field;
+    }
 
+    private JPasswordField createPasswordField(String placeholder) {
+        JPasswordField field = new JPasswordField();
+        styleField(field);
+        field.setEchoChar((char) 0);
+        field.setText(placeholder);
+        field.setForeground(new Color(155, 158, 148));
+        field.putClientProperty("placeholder", placeholder);
+        field.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override public void focusGained(java.awt.event.FocusEvent e) {
+                if (isPlaceholder(field)) {
+                    field.setText("");
+                    field.setForeground(DARK);
+                    field.setEchoChar('\u2022');
+                }
+            }
+            @Override public void focusLost(java.awt.event.FocusEvent e) {
+                if (field.getPassword().length == 0) {
+                    field.setText(placeholder);
+                    field.setForeground(new Color(155, 158, 148));
+                    field.setEchoChar((char) 0);
+                }
+            }
+        });
         return field;
     }
 
     private void styleField(JTextField field) {
-
         field.setFont(new Font("SansSerif", Font.PLAIN, 14));
         field.setForeground(DARK);
         field.setBackground(Color.WHITE);
-
-        field.setBorder(BorderFactory.createCompoundBorder(
-            new LineBorder(new Color(210, 218, 201), 1, true),
-            new EmptyBorder(10, 12, 10, 12)
+        field.setBorder(new CompoundBorder(
+            new LineBorder(FIELD_BORDER, 1, true),
+            new EmptyBorder(11, 13, 11, 13)
         ));
-
-        field.setMaximumSize(new Dimension(340, 45));
-        field.setPreferredSize(new Dimension(340, 45));
-        field.setAlignmentX(Component.CENTER_ALIGNMENT);
+        field.setPreferredSize(new Dimension(350, 46));
+        field.setMaximumSize(new Dimension(350, 46));
+        field.setMinimumSize(new Dimension(350, 46));
     }
 
-    // LOGIN FUNCTION
-    private void login() {
+    private void addPlaceholder(JTextField field, String placeholder) {
+        field.setText(placeholder);
+        field.setForeground(new Color(155, 158, 148));
+        field.putClientProperty("placeholder", placeholder);
+        field.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override public void focusGained(java.awt.event.FocusEvent e) {
+                if (field.getText().equals(placeholder)) {
+                    field.setText("");
+                    field.setForeground(DARK);
+                }
+            }
+            @Override public void focusLost(java.awt.event.FocusEvent e) {
+                if (field.getText().isEmpty()) {
+                    field.setText(placeholder);
+                    field.setForeground(new Color(155, 158, 148));
+                }
+            }
+        });
+    }
 
-        String username = usernameField.getText().trim();
-        String password = new String(passwordField.getPassword());
+    private boolean isPlaceholder(JTextField field) {
+        return field.getText().equals(field.getClientProperty("placeholder"));
+    }
+
+    private void login() {
+        String username = isPlaceholder(usernameField) ? "" : usernameField.getText().trim();
+        String password = isPlaceholder(passwordField) ? "" : new String(passwordField.getPassword());
 
         // TEMPORARY DEMO CREDENTIALS
         if (username.equals("admin") && password.equals("admin123")) {
-
-        new AdminDashboard().setVisible(true);
-        dispose();
-
+            new AdminDashboard().setVisible(true);
+            dispose();
         } else {
-
             JOptionPane.showMessageDialog(
                 this,
                 "Incorrect username or password.",
                 "Login Failed",
                 JOptionPane.ERROR_MESSAGE
             );
-
             passwordField.setText("");
+            passwordField.setForeground(DARK);
         }
     }
 
-    // MAIN
     public static void main(String[] args) {
-
-        SwingUtilities.invokeLater(() -> {
-            new AdminLogin().setVisible(true);
-        });
+        SwingUtilities.invokeLater(() -> new AdminLogin().setVisible(true));
     }
 }
