@@ -5,6 +5,10 @@ import javax.swing.border.*;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 import javax.swing.table.*;
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 1842f635719907aab7f86b30689d16dbf4d1f4c6
 public class AdminDashboard extends JFrame {
 
     // COLORS
