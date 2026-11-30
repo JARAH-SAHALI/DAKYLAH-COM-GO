@@ -1,17 +1,23 @@
 
 import java.awt.*;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 import javax.swing.table.*;
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 1842f635719907aab7f86b30689d16dbf4d1f4c6
 public class AdminDashboard extends JFrame {
 
-    // COLORS
+    // ================= COLORS =================
+
     private final Color SAGE = new Color(215, 226, 195);
     private final Color DARK_SAGE = new Color(215, 226, 195);
     private final Color PINK = new Color(239, 174, 187);
@@ -20,6 +26,22 @@ public class AdminDashboard extends JFrame {
     private final Color LIGHT_YELLOW = new Color(251, 231, 206);
     private final Color LIGHT_RED = new Color(245, 221, 226);
     private final Color TEXT = new Color(45, 45, 45);
+
+    // ================= BACKEND =================
+
+    private static final String API_URL = "http://localhost:8080";
+
+    private final HttpClient httpClient = HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(5))
+        .build();
+
+    private final List<ComputerInfo> computers = new ArrayList<>();
+    private final List<StudentInfo> students = new ArrayList<>();
+
+    private boolean refreshInProgress = false;
+    private Timer refreshTimer;
+
+    // ================= LAYOUT =================
 
     private CardLayout cardLayout;
     private JPanel mainPanel;
@@ -30,33 +52,93 @@ public class AdminDashboard extends JFrame {
     private JButton recordsButton;
     private JButton notificationsButton;
 
+    // ================= DASHBOARD =================
+
     private JLabel totalLabel;
     private JLabel availableLabel;
     private JLabel occupiedLabel;
     private JLabel defectiveLabel;
 
-    private JTable computerTable;
-    private DefaultTableModel computerModel;
-    private DonutChart donutChart;
-
-    private DefaultTableModel recentUsageModel;
-    private JTable recentUsageTable;
-
-    private DefaultTableModel recordsModel;
-    private JTable recordsTable;
-
     private JLabel legendAvailableLabel;
     private JLabel legendOccupiedLabel;
     private JLabel legendDefectiveLabel;
 
-    private String[] computerIDs = new String[20];
-    private String[] students = new String[20];
-    private String[] studentNumbers = new String[20];
-    private String[] timeIn = new String[20];
-    private String[] timeOut = new String[20];
-    private String[] statuses = new String[20];
+    private JLabel connectionLabel;
+
+    private DonutChart donutChart;
+
+    private JPanel notificationPreviewList;
+    private JPanel notificationFullList;
+
+    // ================= TABLES =================
+
+    private JTable computerTable;
+    private DefaultTableModel computerModel;
+
+    private JTable recentUsageTable;
+    private DefaultTableModel recentUsageModel;
+
+    private JTable recordsTable;
+    private DefaultTableModel recordsModel;
+
+    // ================= DATA CLASSES =================
+
+    private static class ComputerInfo {
+        String computerId;
+        String status;
+        String createdAt;
+        String updatedAt;
+
+        ComputerInfo(String id, String status,
+                     String createdAt, String updatedAt) {
+            this.computerId = id;
+            this.status = status;
+            this.createdAt = createdAt;
+            this.updatedAt = updatedAt;
+        }
+    }
+
+    private static class StudentInfo {
+        String id;
+        String computerId;
+        String studentName;
+        String studentNumber;
+        String timeIn;
+        String expectedTimeOut;
+        String actualTimeOut;
+        String status;
+
+        StudentInfo(String id, String computerId,
+                    String studentName, String studentNumber,
+                    String timeIn, String expectedTimeOut,
+                    String actualTimeOut, String status) {
+
+            this.id = id;
+            this.computerId = computerId;
+            this.studentName = studentName;
+            this.studentNumber = studentNumber;
+            this.timeIn = timeIn;
+            this.expectedTimeOut = expectedTimeOut;
+            this.actualTimeOut = actualTimeOut;
+            this.status = status;
+        }
+    }
+
+    private static class ApiData {
+        List<ComputerInfo> computers;
+        List<StudentInfo> students;
+
+        ApiData(List<ComputerInfo> computers,
+                List<StudentInfo> students) {
+            this.computers = computers;
+            this.students = students;
+        }
+    }
+
+    // ================= CONSTRUCTOR =================
 
     public AdminDashboard() {
+
         setTitle("Com & Go - Admin Dashboard");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
@@ -64,69 +146,538 @@ public class AdminDashboard extends JFrame {
 
         getContentPane().setBackground(CREAM);
 
-        initializeComputers();
+        applyThemeDefaults();
         createLayout();
 
+        refreshFromBackend();
+
+        refreshTimer = new Timer(5000, e -> refreshFromBackend());
+        refreshTimer.start();
+
+        setLocationRelativeTo(null);
         setVisible(true);
     }
 
-    private void initializeComputers() {
-        for (int i = 0; i < 20; i++) {
-            computerIDs[i] = String.format("PC-%02d", i + 1);
-            students[i] = "-";
-            studentNumbers[i] = "-";
-            timeIn[i] = "-";
-            timeOut[i] = "-";
-            statuses[i] = "Available";
-        }
+    // ================= POPUP THEME =================
 
-        students[0] = "Daniella Ramirez";
-        studentNumbers[0] = "2026-0001";
-        timeIn[0] = "2:15 PM";
-        timeOut[0] = "3:15 PM";
-        statuses[0] = "Occupied";
+    private void applyThemeDefaults() {
 
-        students[3] = "Kyle Valino";
-        studentNumbers[3] = "2026-0002";
-        timeIn[3] = "1:50 PM";
-        timeOut[3] = "3:30 PM";
-        statuses[3] = "Occupied";
+        UIManager.put("OptionPane.background", CREAM);
+        UIManager.put("Panel.background", CREAM);
+        UIManager.put("OptionPane.messageForeground", TEXT);
 
-        students[6] = "Princess Sahali";
-        studentNumbers[6] = "2026-0003";
-        timeIn[6] = "2:00 PM";
-        timeOut[6] = "4:00 PM";
-        statuses[6] = "Occupied";
+        UIManager.put("Button.background", PINK);
+        UIManager.put("Button.foreground", TEXT);
+        UIManager.put("Button.focus", SAGE);
 
-        students[10] = "Student 04";
-        studentNumbers[10] = "2026-0004";
-        timeIn[10] = "2:30 PM";
-        timeOut[10] = "3:30 PM";
-        statuses[10] = "Occupied";
-
-        students[11] = "Student 05";
-        studentNumbers[11] = "2026-0005";
-        timeIn[11] = "2:40 PM";
-        timeOut[11] = "3:40 PM";
-        statuses[11] = "Occupied";
-
-        students[12] = "Student 06";
-        studentNumbers[12] = "2026-0006";
-        timeIn[12] = "2:45 PM";
-        timeOut[12] = "4:00 PM";
-        statuses[12] = "Occupied";
-
-        statuses[8] = "Defective";
-        statuses[9] = "Defective";
+        UIManager.put("ComboBox.background", CREAM);
+        UIManager.put("ComboBox.foreground", TEXT);
+        UIManager.put("ComboBox.selectionBackground", PINK);
+        UIManager.put("ComboBox.selectionForeground", TEXT);
     }
 
+    private void styleComboBox(JComboBox<?> comboBox) {
+
+        comboBox.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        comboBox.setBackground(CREAM);
+        comboBox.setForeground(TEXT);
+        comboBox.setFocusable(false);
+
+        comboBox.setBorder(new CompoundBorder(
+            new LineBorder(PINK, 1, true),
+            new EmptyBorder(5, 8, 5, 8)
+        ));
+
+        comboBox.setRenderer(new DefaultListCellRenderer() {
+
+            @Override
+            public Component getListCellRendererComponent(
+                JList<?> list, Object value, int index,
+                boolean isSelected, boolean cellHasFocus) {
+
+                JLabel label = (JLabel)
+                    super.getListCellRendererComponent(
+                        list, value, index,
+                        isSelected, cellHasFocus
+                    );
+
+                label.setFont(
+                    new Font("SansSerif", Font.PLAIN, 14)
+                );
+
+                label.setForeground(TEXT);
+                label.setBackground(isSelected ? PINK : CREAM);
+                label.setBorder(new EmptyBorder(6, 8, 6, 8));
+
+                return label;
+            }
+        });
+    }
+
+    // ================= BACKEND REQUESTS =================
+
+    private String sendGetRequest(String endpoint) throws Exception {
+
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(API_URL + endpoint))
+            .timeout(Duration.ofSeconds(10))
+            .GET()
+            .build();
+
+        HttpResponse<String> response = httpClient.send(
+            request,
+            HttpResponse.BodyHandlers.ofString()
+        );
+
+        if (response.statusCode() != 200) {
+            throw new RuntimeException(
+                "Server returned HTTP " + response.statusCode()
+                + " for " + endpoint
+            );
+        }
+
+        return response.body();
+    }
+
+    private void sendPutRequest(String endpoint, String json)
+            throws Exception {
+
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(API_URL + endpoint))
+            .timeout(Duration.ofSeconds(10))
+            .header("Content-Type", "application/json")
+            .PUT(HttpRequest.BodyPublishers.ofString(json))
+            .build();
+
+        HttpResponse<String> response = httpClient.send(
+            request,
+            HttpResponse.BodyHandlers.ofString()
+        );
+
+        if (response.statusCode() < 200
+                || response.statusCode() >= 300) {
+
+            throw new RuntimeException(
+                "HTTP " + response.statusCode()
+                + ": " + response.body()
+            );
+        }
+    }
+
+    private void sendPostRequest(String endpoint) throws Exception {
+
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(API_URL + endpoint))
+            .timeout(Duration.ofSeconds(10))
+            .POST(HttpRequest.BodyPublishers.noBody())
+            .build();
+
+        HttpResponse<String> response = httpClient.send(
+            request,
+            HttpResponse.BodyHandlers.ofString()
+        );
+
+        if (response.statusCode() < 200
+                || response.statusCode() >= 300) {
+
+            throw new RuntimeException(
+                "HTTP " + response.statusCode()
+                + ": " + response.body()
+            );
+        }
+    }
+
+    private void refreshFromBackend() {
+
+        if (refreshInProgress) return;
+
+        refreshInProgress = true;
+
+        new SwingWorker<ApiData, Void>() {
+
+            @Override
+            protected ApiData doInBackground() throws Exception {
+
+                String computerJson = sendGetRequest("/computers");
+                String studentJson = sendGetRequest("/students");
+
+                return new ApiData(
+                    parseComputers(computerJson),
+                    parseStudents(studentJson)
+                );
+            }
+
+            @Override
+            protected void done() {
+
+                refreshInProgress = false;
+
+                try {
+
+                    ApiData data = get();
+
+                    computers.clear();
+                    computers.addAll(data.computers);
+
+                    students.clear();
+                    students.addAll(data.students);
+
+                    updateAllPanels();
+
+                    connectionLabel.setText(
+                        "● Connected to database"
+                    );
+
+                    connectionLabel.setForeground(
+                        new Color(65, 125, 75)
+                    );
+
+                } catch (Exception ex) {
+
+                    connectionLabel.setText(
+                        "● Database connection error"
+                    );
+
+                    connectionLabel.setForeground(
+                        new Color(180, 65, 65)
+                    );
+
+                    System.err.println(
+                        "Backend refresh failed: "
+                        + ex.getMessage()
+                    );
+                }
+            }
+
+        }.execute();
+    }
+
+    // ================= COMPUTER ACTIONS =================
+
+    private void changeComputerStatus(
+            String computerId, String newStatus) {
+
+        new SwingWorker<Void, Void>() {
+
+            @Override
+            protected Void doInBackground() throws Exception {
+
+                String json =
+                    "{\"status\":\"" + newStatus + "\"}";
+
+                sendPutRequest(
+                    "/computers/" + computerId + "/status",
+                    json
+                );
+
+                return null;
+            }
+
+            @Override
+            protected void done() {
+
+                try {
+
+                    get();
+
+                    JOptionPane.showMessageDialog(
+                        AdminDashboard.this,
+                        computerId + " is now " + newStatus + ".",
+                        "Status Updated",
+                        JOptionPane.INFORMATION_MESSAGE
+                    );
+
+                    refreshFromBackend();
+
+                } catch (Exception ex) {
+
+                    JOptionPane.showMessageDialog(
+                        AdminDashboard.this,
+                        "Unable to update computer status.\n\n"
+                        + ex.getMessage(),
+                        "Update Failed",
+                        JOptionPane.ERROR_MESSAGE
+                    );
+                }
+            }
+
+        }.execute();
+    }
+
+    private void checkoutComputer(String computerId) {
+
+        new SwingWorker<Void, Void>() {
+
+            @Override
+            protected Void doInBackground() throws Exception {
+
+                sendPostRequest(
+                    "/computers/" + computerId + "/checkout"
+                );
+
+                return null;
+            }
+
+            @Override
+            protected void done() {
+
+                try {
+
+                    get();
+
+                    JOptionPane.showMessageDialog(
+                        AdminDashboard.this,
+                        "Student checked out successfully.\n"
+                        + computerId + " is now Available.",
+                        "Checkout Successful",
+                        JOptionPane.INFORMATION_MESSAGE
+                    );
+
+                    refreshFromBackend();
+
+                } catch (Exception ex) {
+
+                    JOptionPane.showMessageDialog(
+                        AdminDashboard.this,
+                        "Checkout failed.\n\n"
+                        + ex.getMessage(),
+                        "Checkout Failed",
+                        JOptionPane.ERROR_MESSAGE
+                    );
+                }
+            }
+
+        }.execute();
+    }
+
+    private void manageSelectedComputer() {
+
+        int selectedRow = computerTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Please select a computer from the table first.",
+                "No Computer Selected",
+                JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
+
+        int modelRow = computerTable.convertRowIndexToModel(
+            selectedRow
+        );
+
+        String computerId = String.valueOf(
+            computerModel.getValueAt(modelRow, 0)
+        );
+
+        String status = String.valueOf(
+            computerModel.getValueAt(modelRow, 5)
+        );
+
+        StudentInfo student = findActiveStudent(computerId);
+
+        if (status.equalsIgnoreCase("Occupied")) {
+
+            String studentName = student == null
+                ? "Unknown student"
+                : student.studentName;
+
+            int choice = JOptionPane.showConfirmDialog(
+                this,
+                "Computer: " + computerId
+                + "\nStudent: " + studentName
+                + "\n\nDo you want to check out this student?",
+                "Checkout Student",
+                JOptionPane.YES_NO_OPTION
+            );
+
+            if (choice == JOptionPane.YES_OPTION) {
+                checkoutComputer(computerId);
+            }
+
+            return;
+        }
+
+        JComboBox<String> comboBox = new JComboBox<>(
+            new String[]{"Available", "Defective"}
+        );
+
+        comboBox.setSelectedItem(status);
+        styleComboBox(comboBox);
+
+        JPanel popupPanel = new JPanel(new BorderLayout(8, 8));
+        popupPanel.setBackground(CREAM);
+        popupPanel.setBorder(new EmptyBorder(8, 5, 8, 5));
+
+        JLabel message = new JLabel(
+            "Select the new status for " + computerId + ":"
+        );
+
+        message.setForeground(TEXT);
+        message.setFont(new Font("SansSerif", Font.PLAIN, 13));
+
+        popupPanel.add(message, BorderLayout.NORTH);
+        popupPanel.add(comboBox, BorderLayout.CENTER);
+
+        int choice = JOptionPane.showConfirmDialog(
+            this,
+            popupPanel,
+            "Change Computer Status",
+            JOptionPane.OK_CANCEL_OPTION,
+            JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (choice != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        String selectedStatus =
+            String.valueOf(comboBox.getSelectedItem());
+
+        if (selectedStatus.equalsIgnoreCase(status)) {
+            return;
+        }
+
+        changeComputerStatus(computerId, selectedStatus);
+    }
+
+    // ================= JSON PARSING =================
+
+    private List<ComputerInfo> parseComputers(String json) {
+
+        List<ComputerInfo> result = new ArrayList<>();
+
+        Matcher matcher = Pattern.compile("\\{[^{}]*\\}")
+            .matcher(json);
+
+        while (matcher.find()) {
+
+            String object = matcher.group();
+
+            String id = getJsonValue(object, "computerId");
+            String status = getJsonValue(object, "status");
+            String created = getJsonValue(object, "createdAt");
+            String updated = getJsonValue(object, "updatedAt");
+
+            if (!id.isEmpty()) {
+
+                result.add(new ComputerInfo(
+                    id, status, created, updated
+                ));
+            }
+        }
+
+        return result;
+    }
+
+    private List<StudentInfo> parseStudents(String json) {
+
+        List<StudentInfo> result = new ArrayList<>();
+
+        Matcher matcher = Pattern.compile("\\{[^{}]*\\}")
+            .matcher(json);
+
+        while (matcher.find()) {
+
+            String object = matcher.group();
+
+            String id = getJsonValue(object, "id");
+            String computerId = getJsonValue(object, "computerId");
+            String name = getJsonValue(object, "studentName");
+            String number = getJsonValue(object, "studentNumber");
+            String timeIn = getJsonValue(object, "timeIn");
+            String expected = getJsonValue(object, "expectedTimeOut");
+            String actual = getJsonValue(object, "actualTimeOut");
+            String status = getJsonValue(object, "status");
+
+            if (!computerId.isEmpty()) {
+
+                result.add(new StudentInfo(
+                    id,
+                    computerId,
+                    name,
+                    number,
+                    formatDate(timeIn),
+                    formatDate(expected),
+                    formatDate(actual),
+                    status
+                ));
+            }
+        }
+
+        return result;
+    }
+
+    private String getJsonValue(String json, String key) {
+
+        String expression =
+            "\"" + Pattern.quote(key)
+            + "\"\\s*:\\s*(null|\"((?:\\\\.|[^\"\\\\])*)\")";
+
+        Matcher matcher = Pattern.compile(expression).matcher(json);
+
+        if (matcher.find()) {
+
+            if ("null".equals(matcher.group(1))) {
+                return "";
+            }
+
+            return unescapeJson(matcher.group(2));
+        }
+
+        return "";
+    }
+
+    private String unescapeJson(String value) {
+
+        return value
+            .replace("\\\"", "\"")
+            .replace("\\n", "\n")
+            .replace("\\r", "\r")
+            .replace("\\t", "\t")
+            .replace("\\\\", "\\");
+    }
+
+    private String formatDate(String value) {
+
+        if (value == null || value.isEmpty()) {
+            return "-";
+        }
+
+        return value.replace("T", " ");
+    }
+
+    // ================= FIND STUDENT =================
+
+    private StudentInfo findActiveStudent(String computerId) {
+
+        for (StudentInfo student : students) {
+
+            if (student.computerId.equals(computerId)
+                    && student.status.equalsIgnoreCase("Active")) {
+
+                return student;
+            }
+        }
+
+        return null;
+    }
+
+    // ================= LAYOUT =================
+
     private void createLayout() {
+
         setLayout(new BorderLayout());
 
         sidebar = createSidebar();
         add(sidebar, BorderLayout.WEST);
 
         cardLayout = new CardLayout();
+
         mainPanel = new JPanel(cardLayout);
         mainPanel.setBackground(CREAM);
 
@@ -141,23 +692,33 @@ public class AdminDashboard extends JFrame {
         cardLayout.show(mainPanel, "Dashboard");
     }
 
+    // ================= SIDEBAR =================
+
     private JPanel createSidebar() {
+
         JPanel panel = new JPanel();
+
         panel.setPreferredSize(new Dimension(250, 0));
         panel.setBackground(DARK_SAGE);
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
         panel.setBorder(new EmptyBorder(25, 15, 20, 15));
 
         JLabel logo = new JLabel();
         logo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        try {
-            ImageIcon icon = new ImageIcon("icons/logo.png");
+        ImageIcon icon = new ImageIcon("icons/logo.png");
+
+        if (icon.getIconWidth() > 0) {
+
             Image scaled = icon.getImage().getScaledInstance(
                 100, 100, Image.SCALE_SMOOTH
             );
+
             logo.setIcon(new ImageIcon(scaled));
-        } catch (Exception ex) {
+
+        } else {
+
             logo.setText("Com & Go");
             logo.setForeground(TEXT);
         }
@@ -166,17 +727,20 @@ public class AdminDashboard extends JFrame {
         panel.add(Box.createVerticalStrut(10));
 
         JLabel systemName = new JLabel("Com & Go");
+
         systemName.setForeground(TEXT);
         systemName.setFont(new Font("SansSerif", Font.BOLD, 24));
         systemName.setAlignmentX(Component.CENTER_ALIGNMENT);
+
         panel.add(systemName);
 
         JLabel subtitle = new JLabel("Admin Panel");
+
         subtitle.setForeground(TEXT);
         subtitle.setFont(new Font("SansSerif", Font.PLAIN, 13));
         subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
-        panel.add(subtitle);
 
+        panel.add(subtitle);
         panel.add(Box.createVerticalStrut(40));
 
         dashboardButton = createSidebarButton("Dashboard");
@@ -186,54 +750,60 @@ public class AdminDashboard extends JFrame {
 
         panel.add(dashboardButton);
         panel.add(Box.createVerticalStrut(12));
+
         panel.add(computersButton);
         panel.add(Box.createVerticalStrut(12));
+
         panel.add(recordsButton);
         panel.add(Box.createVerticalStrut(12));
+
         panel.add(notificationsButton);
 
         panel.add(Box.createVerticalGlue());
         panel.add(Box.createVerticalStrut(20));
 
         JButton logoutButton = createSidebarButton("Logout");
+
         panel.add(logoutButton);
 
-        dashboardButton.addActionListener(e -> {
-            cardLayout.show(mainPanel, "Dashboard");
-            setActiveButton(dashboardButton);
-        });
+        dashboardButton.addActionListener(e ->
+            showPage("Dashboard", dashboardButton));
 
-        computersButton.addActionListener(e -> {
-            cardLayout.show(mainPanel, "Computers");
-            setActiveButton(computersButton);
-        });
+        computersButton.addActionListener(e ->
+            showPage("Computers", computersButton));
 
-        recordsButton.addActionListener(e -> {
-            cardLayout.show(mainPanel, "Records");
-            setActiveButton(recordsButton);
-        });
+        recordsButton.addActionListener(e ->
+            showPage("Records", recordsButton));
 
-        notificationsButton.addActionListener(e -> {
-            cardLayout.show(mainPanel, "Notifications");
-            setActiveButton(notificationsButton);
-        });
+        notificationsButton.addActionListener(e ->
+            showPage("Notifications", notificationsButton));
 
         logoutButton.addActionListener(e -> logout());
 
         return panel;
     }
 
+    private void showPage(String page, JButton button) {
+
+        cardLayout.show(mainPanel, page);
+        setActiveButton(button);
+    }
+
     private JButton createSidebarButton(String text) {
+
         JButton button = new JButton(text);
 
         button.setMaximumSize(new Dimension(220, 48));
         button.setPreferredSize(new Dimension(220, 48));
         button.setAlignmentX(Component.CENTER_ALIGNMENT);
+
         button.setFont(new Font("SansSerif", Font.BOLD, 14));
         button.setBackground(DARK_SAGE);
         button.setForeground(TEXT);
+
         button.setFocusPainted(false);
         button.setBorder(new EmptyBorder(10, 15, 10, 15));
+
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
         button.setHorizontalAlignment(SwingConstants.LEFT);
 
@@ -241,6 +811,7 @@ public class AdminDashboard extends JFrame {
     }
 
     private void setActiveButton(JButton activeButton) {
+
         JButton[] buttons = {
             dashboardButton,
             computersButton,
@@ -249,6 +820,7 @@ public class AdminDashboard extends JFrame {
         };
 
         for (JButton button : buttons) {
+
             button.setBackground(DARK_SAGE);
             button.setForeground(TEXT);
         }
@@ -257,64 +829,122 @@ public class AdminDashboard extends JFrame {
         activeButton.setForeground(TEXT);
     }
 
+    // ================= DASHBOARD =================
+
     private JPanel createDashboardPanel() {
+
         JPanel panel = new JPanel(new BorderLayout());
+
         panel.setBackground(CREAM);
         panel.setBorder(new EmptyBorder(12, 22, 12, 22));
 
         JPanel topPanel = new JPanel();
+
         topPanel.setBackground(CREAM);
         topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.Y_AXIS));
 
         JLabel title = new JLabel("Dashboard");
+
         title.setFont(new Font("SansSerif", Font.BOLD, 28));
         title.setForeground(TEXT);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel subtitle = new JLabel("Computer Laboratory Overview");
+        JLabel subtitle = new JLabel(
+            "Computer Laboratory Overview"
+        );
+
         subtitle.setFont(new Font("SansSerif", Font.PLAIN, 15));
         subtitle.setForeground(TEXT);
         subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        connectionLabel = new JLabel("● Connecting to database...");
+
+        connectionLabel.setFont(
+            new Font("SansSerif", Font.BOLD, 12)
+        );
+
+        connectionLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
         topPanel.add(title);
         topPanel.add(Box.createVerticalStrut(5));
         topPanel.add(subtitle);
+        topPanel.add(Box.createVerticalStrut(5));
+        topPanel.add(connectionLabel);
         topPanel.add(Box.createVerticalStrut(6));
 
         panel.add(topPanel, BorderLayout.NORTH);
 
         JPanel content = new JPanel();
+
         content.setBackground(CREAM);
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
 
-        JPanel cards = new JPanel(new GridLayout(1, 4, 10, 10));
+        JPanel cards = new JPanel(
+            new GridLayout(1, 4, 10, 10)
+        );
+
         cards.setBackground(CREAM);
 
-        totalLabel = new JLabel("20");
+        totalLabel = new JLabel("0");
         availableLabel = new JLabel("0");
         occupiedLabel = new JLabel("0");
         defectiveLabel = new JLabel("0");
 
         cards.add(createSummaryCard(
-            "Total Computers", totalLabel, LIGHT_GREEN
-        ));
+            "Total Computers", totalLabel, LIGHT_GREEN));
+
         cards.add(createSummaryCard(
-            "Available", availableLabel, LIGHT_GREEN
-        ));
+            "Available", availableLabel, LIGHT_GREEN));
+
         cards.add(createSummaryCard(
-            "Occupied", occupiedLabel, LIGHT_YELLOW
-        ));
+            "Occupied", occupiedLabel, LIGHT_YELLOW));
+
         cards.add(createSummaryCard(
-            "Defective", defectiveLabel, LIGHT_RED
-        ));
+            "Defective", defectiveLabel, LIGHT_RED));
 
         content.add(cards);
         content.add(Box.createVerticalStrut(10));
 
-        JPanel lowerPanel = new JPanel(new GridLayout(1, 2, 10, 10));
+        JPanel lowerPanel = new JPanel(
+            new GridLayout(1, 2, 10, 10)
+        );
+
         lowerPanel.setBackground(CREAM);
+
         lowerPanel.add(createStatusChartPanel());
-        lowerPanel.add(createNotificationsPreview());
+
+        JPanel previewPanel = new JPanel(new BorderLayout());
+
+        previewPanel.setBackground(Color.WHITE);
+
+        previewPanel.setBorder(
+            new CompoundBorder(
+                new LineBorder(new Color(220, 220, 220), 1, true),
+                new EmptyBorder(8, 10, 8, 10)
+            )
+        );
+
+        JLabel notificationTitle = new JLabel("Recent Notifications");
+
+        notificationTitle.setFont(
+            new Font("SansSerif", Font.BOLD, 14)
+        );
+
+        notificationTitle.setForeground(TEXT);
+
+        previewPanel.add(notificationTitle, BorderLayout.NORTH);
+
+        notificationPreviewList = new JPanel();
+
+        notificationPreviewList.setLayout(
+            new BoxLayout(notificationPreviewList, BoxLayout.Y_AXIS)
+        );
+
+        notificationPreviewList.setBackground(Color.WHITE);
+
+        previewPanel.add(notificationPreviewList, BorderLayout.CENTER);
+
+        lowerPanel.add(previewPanel);
 
         lowerPanel.setPreferredSize(new Dimension(900, 185));
         lowerPanel.setMinimumSize(new Dimension(600, 165));
@@ -325,38 +955,30 @@ public class AdminDashboard extends JFrame {
         content.add(lowerPanel);
         content.add(Box.createVerticalStrut(10));
 
-        JPanel usagePanel = createRecentUsagePanel();
-
-        usagePanel.setPreferredSize(new Dimension(900, 310));
-        usagePanel.setMinimumSize(new Dimension(600, 250));
-        usagePanel.setMaximumSize(
-            new Dimension(Integer.MAX_VALUE, 310)
-        );
-
-        content.add(usagePanel);
+        content.add(createRecentUsagePanel());
 
         panel.add(content, BorderLayout.CENTER);
-
-        refreshDashboard();
 
         return panel;
     }
 
     private JPanel createSummaryCard(
-        String title,
-        JLabel valueLabel,
-        Color color
-    ) {
+        String title, JLabel valueLabel, Color color) {
+
         JPanel card = new JPanel();
+
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBackground(color);
 
-        card.setBorder(new CompoundBorder(
-            new LineBorder(new Color(220, 220, 220), 1, true),
-            new EmptyBorder(12, 15, 12, 15)
-        ));
+        card.setBorder(
+            new CompoundBorder(
+                new LineBorder(new Color(220, 220, 220), 1, true),
+                new EmptyBorder(12, 15, 12, 15)
+            )
+        );
 
         JLabel titleLabel = new JLabel(title);
+
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 13));
         titleLabel.setForeground(TEXT);
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -372,30 +994,38 @@ public class AdminDashboard extends JFrame {
         return card;
     }
 
+    // ================= DONUT CHART =================
+
     private JPanel createStatusChartPanel() {
+
         JPanel panel = new JPanel(new BorderLayout(10, 10));
+
         panel.setBackground(Color.WHITE);
 
-        panel.setBorder(new CompoundBorder(
-            new LineBorder(new Color(220, 220, 220), 1, true),
-            new EmptyBorder(8, 10, 8, 10)
-        ));
+        panel.setBorder(
+            new CompoundBorder(
+                new LineBorder(new Color(220, 220, 220), 1, true),
+                new EmptyBorder(8, 10, 8, 10)
+            )
+        );
 
         JLabel title = new JLabel("Computer Status Overview");
+
         title.setFont(new Font("SansSerif", Font.BOLD, 14));
         title.setForeground(TEXT);
 
         panel.add(title, BorderLayout.NORTH);
 
         JPanel content = new JPanel(new BorderLayout(5, 5));
+
         content.setBackground(Color.WHITE);
 
         donutChart = new DonutChart();
-        donutChart.setPreferredSize(new Dimension(90, 90));
 
         content.add(donutChart, BorderLayout.CENTER);
 
         JPanel legend = new JPanel();
+
         legend.setLayout(new BoxLayout(legend, BoxLayout.Y_AXIS));
         legend.setBackground(Color.WHITE);
         legend.setBorder(new EmptyBorder(5, 2, 5, 2));
@@ -405,32 +1035,28 @@ public class AdminDashboard extends JFrame {
         legendDefectiveLabel = new JLabel("0");
 
         legend.add(createLegendItem(
-            LIGHT_GREEN, "Available", legendAvailableLabel
-        ));
+            LIGHT_GREEN, "Available", legendAvailableLabel));
 
         legend.add(Box.createVerticalStrut(3));
 
         legend.add(createLegendItem(
-            LIGHT_YELLOW, "Occupied", legendOccupiedLabel
-        ));
+            LIGHT_YELLOW, "Occupied", legendOccupiedLabel));
 
         legend.add(Box.createVerticalStrut(3));
 
         legend.add(createLegendItem(
-            LIGHT_RED, "Defective", legendDefectiveLabel
-        ));
+            LIGHT_RED, "Defective", legendDefectiveLabel));
 
         content.add(legend, BorderLayout.EAST);
+
         panel.add(content, BorderLayout.CENTER);
 
         return panel;
     }
 
     private JPanel createLegendItem(
-        Color color,
-        String text,
-        JLabel valueLabel
-    ) {
+        Color color, String text, JLabel valueLabel) {
+
         JPanel item = new JPanel(
             new FlowLayout(FlowLayout.LEFT, 8, 0)
         );
@@ -438,11 +1064,13 @@ public class AdminDashboard extends JFrame {
         item.setBackground(Color.WHITE);
 
         JLabel colorBox = new JLabel(" ");
+
         colorBox.setOpaque(true);
         colorBox.setBackground(color);
         colorBox.setPreferredSize(new Dimension(14, 14));
 
         JLabel textLabel = new JLabel(text);
+
         textLabel.setFont(new Font("SansSerif", Font.PLAIN, 12));
         textLabel.setForeground(TEXT);
 
@@ -461,11 +1089,11 @@ public class AdminDashboard extends JFrame {
         DonutChart() {
             setBackground(Color.WHITE);
             setPreferredSize(new Dimension(190, 190));
-            setMinimumSize(new Dimension(150, 150));
         }
 
         @Override
         protected void paintComponent(Graphics g) {
+
             super.paintComponent(g);
 
             Graphics2D g2 = (Graphics2D) g.create();
@@ -479,7 +1107,7 @@ public class AdminDashboard extends JFrame {
             int occupied = countStatus("Occupied");
             int defective = countStatus("Defective");
 
-            int total = available + occupied + defective;
+            int total = computers.size();
 
             int size = Math.min(getWidth(), getHeight()) - 30;
             size = Math.max(size, 80);
@@ -488,11 +1116,14 @@ public class AdminDashboard extends JFrame {
             int y = (getHeight() - size) / 2;
 
             if (total > 0) {
-                int availableAngle =
-                    (int) Math.round(360.0 * available / total);
 
-                int occupiedAngle =
-                    (int) Math.round(360.0 * occupied / total);
+                int availableAngle = (int) Math.round(
+                    360.0 * available / total
+                );
+
+                int occupiedAngle = (int) Math.round(
+                    360.0 * occupied / total
+                );
 
                 int defectiveAngle =
                     360 - availableAngle - occupiedAngle;
@@ -500,29 +1131,24 @@ public class AdminDashboard extends JFrame {
                 int startAngle = 90;
 
                 g2.setColor(LIGHT_GREEN);
-                g2.fillArc(
-                    x, y, size, size,
-                    startAngle, availableAngle
-                );
+                g2.fillArc(x, y, size, size,
+                    startAngle, availableAngle);
 
                 startAngle += availableAngle;
 
                 g2.setColor(LIGHT_YELLOW);
-                g2.fillArc(
-                    x, y, size, size,
-                    startAngle, occupiedAngle
-                );
+                g2.fillArc(x, y, size, size,
+                    startAngle, occupiedAngle);
 
                 startAngle += occupiedAngle;
 
                 g2.setColor(LIGHT_RED);
-                g2.fillArc(
-                    x, y, size, size,
-                    startAngle, defectiveAngle
-                );
+                g2.fillArc(x, y, size, size,
+                    startAngle, defectiveAngle);
             }
 
             int holeSize = size / 2;
+
             int holeX = x + (size - holeSize) / 2;
             int holeY = y + (size - holeSize) / 2;
 
@@ -556,265 +1182,22 @@ public class AdminDashboard extends JFrame {
         }
     }
 
-    private JPanel createNotificationsPreview() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBackground(Color.WHITE);
-
-        panel.setBorder(new CompoundBorder(
-            new LineBorder(new Color(220, 220, 220), 1, true),
-            new EmptyBorder(8, 10, 8, 10)
-        ));
-
-        JLabel title = new JLabel("Recent Notifications");
-        title.setFont(new Font("SansSerif", Font.BOLD, 14));
-        title.setForeground(TEXT);
-
-        panel.add(title);
-
-        JLabel subtitle = new JLabel(
-            "Updates from the computer laboratory"
-        );
-
-        subtitle.setFont(new Font("SansSerif", Font.PLAIN, 10));
-        subtitle.setForeground(new Color(100, 100, 100));
-
-        panel.add(subtitle);
-        panel.add(Box.createVerticalStrut(5));
-
-        panel.add(createNotificationCard(8));
-        panel.add(Box.createVerticalStrut(4));
-
-        panel.add(createNotificationCard(9));
-        panel.add(Box.createVerticalStrut(4));
-
-        panel.add(createNotificationCard(6));
-        panel.add(Box.createVerticalStrut(4));
-
-        panel.add(createNotificationCard(0));
-
-        return panel;
-    }
-
-    private JButton createNotificationCard(int computerIndex) {
-        String status = statuses[computerIndex];
-        String pcName = computerIDs[computerIndex];
-
-        boolean defective = "Defective".equals(status);
-
-        Color accent = defective ? LIGHT_RED : LIGHT_YELLOW;
-
-        String statusText = defective
-            ? "DEFECTIVE"
-            : "OCCUPIED";
-
-        JButton card = new JButton();
-
-        card.setLayout(new BorderLayout(10, 5));
-        card.setBackground(new Color(250, 248, 245));
-        card.setForeground(TEXT);
-
-        card.setBorder(new CompoundBorder(
-            new LineBorder(accent, 1, true),
-            new EmptyBorder(5, 8, 5, 8)
-        ));
-
-        card.setFocusPainted(false);
-        card.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        JPanel textPanel = new JPanel();
-        textPanel.setOpaque(false);
-        textPanel.setLayout(
-            new BoxLayout(textPanel, BoxLayout.Y_AXIS)
-        );
-
-        JLabel pcLabel = new JLabel(pcName);
-        pcLabel.setFont(new Font("SansSerif", Font.BOLD, 11));
-        pcLabel.setForeground(TEXT);
-
-        JLabel detail = new JLabel(
-            defective
-                ? "Needs attention"
-                : "Currently in use" +
-                    (students[computerIndex].equals("-")
-                        ? ""
-                        : " — " + students[computerIndex])
-        );
-
-        detail.setFont(new Font("SansSerif", Font.PLAIN, 8));
-        detail.setForeground(new Color(90, 90, 90));
-
-        textPanel.add(pcLabel);
-        textPanel.add(Box.createVerticalStrut(3));
-        textPanel.add(detail);
-
-        JLabel badge = new JLabel(statusText);
-        badge.setOpaque(true);
-        badge.setBackground(accent);
-        badge.setForeground(TEXT);
-        badge.setFont(new Font("SansSerif", Font.BOLD, 10));
-        badge.setBorder(new EmptyBorder(5, 8, 5, 8));
-
-        JLabel arrow = new JLabel("Manage  ›");
-        arrow.setFont(new Font("SansSerif", Font.BOLD, 11));
-        arrow.setForeground(TEXT);
-
-        JPanel right = new JPanel(
-            new FlowLayout(FlowLayout.RIGHT, 5, 0)
-        );
-
-        right.setOpaque(false);
-        right.add(badge);
-        right.add(arrow);
-
-        card.add(textPanel, BorderLayout.CENTER);
-        card.add(right, BorderLayout.EAST);
-
-        card.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.setPreferredSize(new Dimension(0, 34));
-        card.setMaximumSize(
-            new Dimension(Integer.MAX_VALUE, 34)
-        );
-
-        card.addActionListener(
-            e -> openComputerStatus(computerIndex)
-        );
-
-        return card;
-    }
-
-    private JButton createClickableNotification(
-        String message,
-        int computerIndex
-    ) {
-        JButton button = new JButton("•  " + message);
-
-        button.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        button.setForeground(TEXT);
-        button.setBackground(Color.WHITE);
-        button.setBorder(
-            BorderFactory.createEmptyBorder(5, 0, 5, 0)
-        );
-
-        button.setHorizontalAlignment(SwingConstants.LEFT);
-        button.setFocusPainted(false);
-        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        button.addActionListener(
-            e -> openComputerStatus(computerIndex)
-        );
-
-        return button;
-    }
-
-    private void openComputerStatus(int computerIndex) {
-        cardLayout.show(mainPanel, "Computers");
-        setActiveButton(computersButton);
-
-        if (computerTable != null
-                && computerIndex >= 0
-                && computerIndex < computerTable.getModel().getRowCount()) {
-
-            int viewRow =
-                computerTable.convertRowIndexToView(computerIndex);
-
-            if (viewRow >= 0) {
-                computerTable.setRowSelectionInterval(
-                    viewRow, viewRow
-                );
-
-                computerTable.scrollRectToVisible(
-                    computerTable.getCellRect(viewRow, 4, true)
-                );
-
-                computerTable.editCellAt(viewRow, 4);
-
-                Component editor =
-                    computerTable.getEditorComponent();
-
-                if (editor instanceof JComboBox) {
-                    ((JComboBox<?>) editor).requestFocusInWindow();
-                }
-            }
-        }
-    }
-
-    private JPanel createRecentUsagePanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-
-        panel.setBackground(Color.WHITE);
-
-        panel.setBorder(new CompoundBorder(
-            new LineBorder(new Color(220, 220, 220), 1, true),
-            new EmptyBorder(12, 15, 12, 15)
-        ));
-
-        JLabel title = new JLabel("Current Student Usage");
-        title.setFont(new Font("SansSerif", Font.BOLD, 18));
-        title.setForeground(TEXT);
-
-        panel.add(title, BorderLayout.NORTH);
-
-        String[] columns = {
-            "Computer ID",
-            "Student Name",
-            "Time In",
-            "Expected Time Out"
-        };
-
-        recentUsageModel = new DefaultTableModel(columns, 0) {
-
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        updateRecentUsageModel();
-
-        recentUsageTable = new JTable(recentUsageModel);
-
-        styleTable(recentUsageTable);
-        recentUsageTable.setAutoCreateRowSorter(true);
-        recentUsageTable.setRowHeight(25);
-
-        JScrollPane usageScrollPane =
-            new JScrollPane(recentUsageTable);
-
-        styleScrollPane(usageScrollPane);
-
-        usageScrollPane.setPreferredSize(
-            new Dimension(800, 260)
-        );
-
-        usageScrollPane.setMinimumSize(
-            new Dimension(400, 220)
-        );
-
-        panel.add(usageScrollPane, BorderLayout.CENTER);
-
-        panel.setPreferredSize(new Dimension(800, 300));
-        panel.setMinimumSize(new Dimension(400, 250));
-
-        panel.setMaximumSize(
-            new Dimension(Integer.MAX_VALUE, 300)
-        );
-
-        return panel;
-    }
+    // ================= COMPUTER MANAGEMENT =================
 
     private JPanel createComputerManagementPanel() {
+
         JPanel panel = new JPanel(new BorderLayout());
 
         panel.setBackground(CREAM);
         panel.setBorder(new EmptyBorder(30, 35, 30, 35));
 
         JLabel title = new JLabel("Computer Management");
+
         title.setFont(new Font("SansSerif", Font.BOLD, 28));
         title.setForeground(TEXT);
 
         JLabel subtitle = new JLabel(
-            "View and update computer statuses"
+            "View and manage computer statuses from the database"
         );
 
         subtitle.setFont(new Font("SansSerif", Font.PLAIN, 15));
@@ -823,9 +1206,7 @@ public class AdminDashboard extends JFrame {
         JPanel header = new JPanel();
 
         header.setBackground(CREAM);
-        header.setLayout(
-            new BoxLayout(header, BoxLayout.Y_AXIS)
-        );
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
 
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
         subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -840,6 +1221,7 @@ public class AdminDashboard extends JFrame {
         String[] columns = {
             "Computer ID",
             "Assigned Student",
+            "Student Number",
             "Time In",
             "Expected Time Out",
             "Status"
@@ -849,139 +1231,60 @@ public class AdminDashboard extends JFrame {
 
             @Override
             public boolean isCellEditable(int row, int column) {
-                return column == 4;
+                return false;
             }
         };
 
-        for (int i = 0; i < 20; i++) {
-            computerModel.addRow(new Object[]{
-                computerIDs[i],
-                students[i],
-                timeIn[i],
-                timeOut[i],
-                statuses[i]
-            });
-        }
-
         computerTable = new JTable(computerModel);
 
+        computerTable.setRowSelectionAllowed(true);
+        computerTable.setColumnSelectionAllowed(false);
+        computerTable.setCellSelectionEnabled(false);
+        computerTable.setSelectionMode(
+            ListSelectionModel.SINGLE_SELECTION
+        );
+        computerTable.setFocusable(true);
+
         styleTable(computerTable);
+
         computerTable.setAutoCreateRowSorter(true);
-
-        // STATUS DROPDOWN COLORS
-        JComboBox<String> statusComboBox = new JComboBox<>(
-            new String[]{
-                "Available",
-                "Occupied",
-                "Defective"
-            }
-        );
-
-        statusComboBox.setBackground(CREAM);
-        statusComboBox.setForeground(TEXT);
-        statusComboBox.setFont(
-            new Font("SansSerif", Font.PLAIN, 14)
-        );
-        statusComboBox.setFocusable(false);
-        statusComboBox.setBorder(
-            new LineBorder(SAGE, 1)
-        );
-
-        // DROPDOWN OPTION COLORS
-        statusComboBox.setRenderer(
-            new DefaultListCellRenderer() {
-
-                @Override
-                public Component getListCellRendererComponent(
-                    JList<?> list,
-                    Object value,
-                    int index,
-                    boolean isSelected,
-                    boolean cellHasFocus
-                ) {
-
-                    JLabel label = (JLabel)
-                        super.getListCellRendererComponent(
-                            list,
-                            value,
-                            index,
-                            isSelected,
-                            cellHasFocus
-                        );
-
-                    label.setFont(
-                        new Font("SansSerif", Font.PLAIN, 14)
-                    );
-
-                    label.setForeground(TEXT);
-
-                    if (isSelected) {
-                        label.setBackground(PINK);
-                    } else {
-                        label.setBackground(Color.WHITE);
-                    }
-
-                    label.setBorder(
-                        new EmptyBorder(5, 8, 5, 8)
-                    );
-
-                    return label;
-                }
-            }
-        );
-
-        computerTable.getColumnModel()
-            .getColumn(4)
-            .setCellEditor(
-                new DefaultCellEditor(statusComboBox)
-            );
-
         computerTable.setRowHeight(40);
 
-        computerModel.addTableModelListener(e -> {
-
-            if (e.getType()
-                    == javax.swing.event.TableModelEvent.UPDATE
-                    && e.getColumn() == 4
-                    && e.getFirstRow() >= 0) {
-
-                int row = e.getFirstRow();
-
-                String newStatus = (String)
-                    computerModel.getValueAt(row, 4);
-
-                statuses[row] = newStatus;
-
-                if (!"Occupied".equals(newStatus)) {
-
-                    students[row] = "-";
-                    timeIn[row] = "-";
-                    timeOut[row] = "-";
-
-                    computerModel.setValueAt("-", row, 1);
-                    computerModel.setValueAt("-", row, 2);
-                    computerModel.setValueAt("-", row, 3);
-                }
-
-                updateRecordsModel();
-                updateRecentUsageModel();
-                refreshDashboard();
-            }
-        });
-
-        JScrollPane scrollPane =
-            new JScrollPane(computerTable);
+        JScrollPane scrollPane = new JScrollPane(computerTable);
 
         styleScrollPane(scrollPane);
 
-        scrollPane.setBorder(
-            new LineBorder(new Color(220, 220, 220))
-        );
-
         panel.add(scrollPane, BorderLayout.CENTER);
 
+        JButton manageButton = new JButton(
+            "Manage Selected Computer"
+        );
+
+        manageButton.setFont(
+            new Font("SansSerif", Font.BOLD, 14)
+        );
+
+        manageButton.setBackground(PINK);
+        manageButton.setForeground(TEXT);
+        manageButton.setFocusPainted(false);
+        manageButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        manageButton.setBorder(
+            new EmptyBorder(12, 20, 12, 20)
+        );
+
+        manageButton.addActionListener(
+            e -> manageSelectedComputer()
+        );
+
+        JPanel bottomPanel = new JPanel(
+            new BorderLayout(10, 10)
+        );
+
+        bottomPanel.setBackground(CREAM);
+
         JLabel note = new JLabel(
-            "Note: Changing the status to Available or Defective clears the assigned student information."
+            "Select a computer from the table before managing it."
         );
 
         note.setForeground(TEXT);
@@ -989,43 +1292,102 @@ public class AdminDashboard extends JFrame {
             new Font("SansSerif", Font.ITALIC, 12)
         );
 
-        panel.add(note, BorderLayout.SOUTH);
+        bottomPanel.add(note, BorderLayout.CENTER);
+        bottomPanel.add(manageButton, BorderLayout.EAST);
+
+        panel.add(bottomPanel, BorderLayout.SOUTH);
 
         return panel;
     }
 
+    // ================= CURRENT STUDENT USAGE =================
+
+    private JPanel createRecentUsagePanel() {
+
+        JPanel panel = new JPanel(new BorderLayout());
+
+        panel.setBackground(Color.WHITE);
+
+        panel.setBorder(
+            new CompoundBorder(
+                new LineBorder(new Color(220, 220, 220), 1, true),
+                new EmptyBorder(12, 15, 12, 15)
+            )
+        );
+
+        JLabel title = new JLabel("Current Student Usage");
+
+        title.setFont(new Font("SansSerif", Font.BOLD, 18));
+        title.setForeground(TEXT);
+
+        panel.add(title, BorderLayout.NORTH);
+
+        String[] columns = {
+            "Computer ID",
+            "Student Name",
+            "Student Number",
+            "Time In",
+            "Expected Time Out"
+        };
+
+        recentUsageModel = new DefaultTableModel(columns, 0) {
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        recentUsageTable = new JTable(recentUsageModel);
+
+        styleTable(recentUsageTable);
+        recentUsageTable.setAutoCreateRowSorter(true);
+        recentUsageTable.setRowHeight(25);
+
+        JScrollPane scrollPane = new JScrollPane(recentUsageTable);
+
+        styleScrollPane(scrollPane);
+
+        panel.add(scrollPane, BorderLayout.CENTER);
+
+        panel.setPreferredSize(new Dimension(900, 300));
+        panel.setMinimumSize(new Dimension(600, 250));
+        panel.setMaximumSize(
+            new Dimension(Integer.MAX_VALUE, 310)
+        );
+
+        return panel;
+    }
+
+    // ================= STUDENT RECORDS =================
+
     private JPanel createRecordsPanel() {
+
         JPanel panel = new JPanel(
             new BorderLayout(12, 12)
         );
 
         panel.setBackground(CREAM);
-        panel.setBorder(
-            new EmptyBorder(30, 35, 30, 35)
-        );
+        panel.setBorder(new EmptyBorder(30, 35, 30, 35));
 
         JLabel title = new JLabel("Student Records");
+
         title.setFont(new Font("SansSerif", Font.BOLD, 28));
         title.setForeground(TEXT);
         title.setHorizontalAlignment(SwingConstants.CENTER);
 
         JLabel subtitle = new JLabel(
-            "List of students currently assigned to laboratory computers"
+            "Student usage records retrieved from the database"
         );
 
-        subtitle.setFont(
-            new Font("SansSerif", Font.PLAIN, 15)
-        );
-
+        subtitle.setFont(new Font("SansSerif", Font.PLAIN, 15));
         subtitle.setForeground(TEXT);
         subtitle.setHorizontalAlignment(SwingConstants.CENTER);
 
         JPanel header = new JPanel();
 
         header.setBackground(CREAM);
-        header.setLayout(
-            new BoxLayout(header, BoxLayout.Y_AXIS)
-        );
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
 
         header.add(title);
         header.add(Box.createVerticalStrut(6));
@@ -1039,6 +1401,7 @@ public class AdminDashboard extends JFrame {
             "Student Name",
             "Time In",
             "Expected Time Out",
+            "Actual Time Out",
             "Status"
         };
 
@@ -1050,57 +1413,47 @@ public class AdminDashboard extends JFrame {
             }
         };
 
-        updateRecordsModel();
-
         recordsTable = new JTable(recordsModel);
 
         styleTable(recordsTable);
         recordsTable.setAutoCreateRowSorter(true);
         recordsTable.setRowHeight(40);
 
-        JScrollPane scrollPane =
-            new JScrollPane(recordsTable);
+        JScrollPane scrollPane = new JScrollPane(recordsTable);
 
         styleScrollPane(scrollPane);
-
-        scrollPane.setBorder(
-            new LineBorder(new Color(220, 220, 220))
-        );
 
         panel.add(scrollPane, BorderLayout.CENTER);
 
         return panel;
     }
 
+    // ================= NOTIFICATIONS =================
+
     private JPanel createNotificationsPanel() {
+
         JPanel panel = new JPanel(
             new BorderLayout(10, 10)
         );
 
         panel.setBackground(CREAM);
-        panel.setBorder(
-            new EmptyBorder(30, 35, 30, 35)
-        );
+        panel.setBorder(new EmptyBorder(30, 35, 30, 35));
 
         JLabel title = new JLabel("Notifications");
+
         title.setFont(new Font("SansSerif", Font.BOLD, 28));
         title.setForeground(TEXT);
         title.setHorizontalAlignment(SwingConstants.CENTER);
 
         JLabel message = new JLabel(
-            "Click a computer notification to open its status dropdown."
+            "Current computer status updates"
         );
 
-        message.setFont(
-            new Font("SansSerif", Font.PLAIN, 15)
-        );
-
+        message.setFont(new Font("SansSerif", Font.PLAIN, 15));
         message.setForeground(TEXT);
         message.setHorizontalAlignment(SwingConstants.CENTER);
 
-        JPanel header = new JPanel(
-            new BorderLayout(5, 5)
-        );
+        JPanel header = new JPanel(new BorderLayout(5, 5));
 
         header.setBackground(CREAM);
         header.add(title, BorderLayout.NORTH);
@@ -1108,139 +1461,321 @@ public class AdminDashboard extends JFrame {
 
         panel.add(header, BorderLayout.NORTH);
 
-        JPanel list = new JPanel();
+        notificationFullList = new JPanel();
 
-        list.setBackground(Color.WHITE);
-        list.setLayout(
-            new BoxLayout(list, BoxLayout.Y_AXIS)
+        notificationFullList.setBackground(Color.WHITE);
+        notificationFullList.setLayout(
+            new BoxLayout(notificationFullList, BoxLayout.Y_AXIS)
         );
 
-        list.setBorder(
+        notificationFullList.setBorder(
             new EmptyBorder(20, 20, 20, 20)
         );
 
-        for (int i = 0; i < 20; i++) {
-
-            final int index = i;
-
-            String noteText =
-                computerIDs[i] + " — " + statuses[i];
-
-            if ("Occupied".equals(statuses[i])) {
-                noteText += " (" + students[i] + ")";
-            }
-
-            JButton note = createClickableNotification(
-                noteText, index
-            );
-
-            note.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-            list.add(note);
-            list.add(Box.createVerticalStrut(5));
-        }
-
-        JScrollPane notificationScrollPane =
-            new JScrollPane(list);
-
-        styleScrollPane(notificationScrollPane);
-
-        panel.add(
-            notificationScrollPane,
-            BorderLayout.CENTER
+        JScrollPane scrollPane = new JScrollPane(
+            notificationFullList
         );
+
+        styleScrollPane(scrollPane);
+
+        panel.add(scrollPane, BorderLayout.CENTER);
 
         return panel;
     }
 
-    private void updateRecordsModel() {
+    // ================= UPDATE ALL PANELS =================
+
+    private void updateAllPanels() {
+
+        updateComputerTable();
+        updateRecordsTable();
+        updateRecentUsageTable();
+        updateSummary();
+        updateNotifications();
+
+        mainPanel.revalidate();
+        mainPanel.repaint();
+    }
+
+    private void updateComputerTable() {
+
+        if (computerModel == null) return;
+
+        computerModel.setRowCount(0);
+
+        for (ComputerInfo computer : computers) {
+
+            StudentInfo student =
+                findActiveStudent(computer.computerId);
+
+            String name = student == null
+                ? "-"
+                : student.studentName;
+
+            String number = student == null
+                ? "-"
+                : student.studentNumber;
+
+            String timeIn = student == null
+                ? "-"
+                : student.timeIn;
+
+            String timeOut = student == null
+                ? "-"
+                : student.expectedTimeOut;
+
+            computerModel.addRow(new Object[]{
+                computer.computerId,
+                name,
+                number,
+                timeIn,
+                timeOut,
+                computer.status
+            });
+        }
+    }
+
+    private void updateRecordsTable() {
+
         if (recordsModel == null) return;
 
         recordsModel.setRowCount(0);
 
-        for (int i = 0; i < computerIDs.length; i++) {
+        for (StudentInfo student : students) {
 
-            if ("Occupied".equals(statuses[i])) {
-
-                recordsModel.addRow(new Object[]{
-                    computerIDs[i],
-                    studentNumbers[i],
-                    students[i],
-                    timeIn[i],
-                    timeOut[i],
-                    statuses[i]
-                });
-            }
+            recordsModel.addRow(new Object[]{
+                student.computerId,
+                student.studentNumber,
+                student.studentName,
+                student.timeIn,
+                student.expectedTimeOut,
+                student.actualTimeOut,
+                student.status
+            });
         }
     }
 
-    private void updateRecentUsageModel() {
+    private void updateRecentUsageTable() {
+
         if (recentUsageModel == null) return;
 
         recentUsageModel.setRowCount(0);
 
-        for (int i = 0; i < computerIDs.length; i++) {
+        for (StudentInfo student : students) {
 
-            if ("Occupied".equals(statuses[i])) {
+            if (student.status.equalsIgnoreCase("Active")) {
 
                 recentUsageModel.addRow(new Object[]{
-                    computerIDs[i],
-                    students[i],
-                    timeIn[i],
-                    timeOut[i]
+                    student.computerId,
+                    student.studentName,
+                    student.studentNumber,
+                    student.timeIn,
+                    student.expectedTimeOut
                 });
             }
         }
     }
 
-    private void refreshDashboard() {
-        if (totalLabel == null) return;
+    private void updateSummary() {
 
-        totalLabel.setText("20");
+        int available = countStatus("Available");
+        int occupied = countStatus("Occupied");
+        int defective = countStatus("Defective");
 
-        availableLabel.setText(
-            String.valueOf(countStatus("Available"))
-        );
+        totalLabel.setText(String.valueOf(computers.size()));
+        availableLabel.setText(String.valueOf(available));
+        occupiedLabel.setText(String.valueOf(occupied));
+        defectiveLabel.setText(String.valueOf(defective));
 
-        occupiedLabel.setText(
-            String.valueOf(countStatus("Occupied"))
-        );
+        legendAvailableLabel.setText(String.valueOf(available));
+        legendOccupiedLabel.setText(String.valueOf(occupied));
+        legendDefectiveLabel.setText(String.valueOf(defective));
 
-        defectiveLabel.setText(
-            String.valueOf(countStatus("Defective"))
-        );
-
-        if (legendAvailableLabel != null) {
-            legendAvailableLabel.setText(
-                String.valueOf(countStatus("Available"))
-            );
-        }
-
-        if (legendOccupiedLabel != null) {
-            legendOccupiedLabel.setText(
-                String.valueOf(countStatus("Occupied"))
-            );
-        }
-
-        if (legendDefectiveLabel != null) {
-            legendDefectiveLabel.setText(
-                String.valueOf(countStatus("Defective"))
-            );
-        }
-
-        if (donutChart != null) {
-            donutChart.repaint();
-        }
-
-        mainPanel.repaint();
-        mainPanel.revalidate();
+        donutChart.repaint();
     }
 
-    private int countStatus(String status) {
+    private void updateNotifications() {
+
+        updateNotificationList(notificationPreviewList, true);
+        updateNotificationList(notificationFullList, false);
+    }
+
+    private void updateNotificationList(
+        JPanel list, boolean preview) {
+
+        if (list == null) return;
+
+        list.removeAll();
+
         int count = 0;
 
-        for (String s : statuses) {
-            if (status.equals(s)) {
+        for (ComputerInfo computer : computers) {
+
+            boolean occupied =
+                computer.status.equalsIgnoreCase("Occupied");
+
+            boolean defective =
+                computer.status.equalsIgnoreCase("Defective");
+
+            if (!occupied && !defective) continue;
+
+            if (preview && count >= 4) break;
+
+            StudentInfo student =
+                findActiveStudent(computer.computerId);
+
+            String detail;
+            Color accent;
+
+            if (defective) {
+
+                detail = "Needs attention";
+                accent = LIGHT_RED;
+
+            } else {
+
+                detail = student == null
+                    ? "Currently in use"
+                    : "In use — " + student.studentName;
+
+                accent = LIGHT_YELLOW;
+            }
+
+            JButton notification = createNotificationCard(
+                computer.computerId,
+                computer.status,
+                detail,
+                accent
+            );
+
+            notification.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            list.add(notification);
+            list.add(Box.createVerticalStrut(5));
+
+            count++;
+        }
+
+        if (count == 0) {
+
+            JLabel empty = new JLabel(
+                "No occupied or defective computers."
+            );
+
+            empty.setFont(new Font("SansSerif", Font.PLAIN, 13));
+            empty.setForeground(TEXT);
+            empty.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            list.add(empty);
+        }
+
+        list.revalidate();
+        list.repaint();
+    }
+
+    private JButton createNotificationCard(
+        String computerId, String status,
+        String detail, Color accent) {
+
+        JButton card = new JButton();
+
+        card.setLayout(new BorderLayout(10, 5));
+        card.setBackground(new Color(250, 248, 245));
+        card.setForeground(TEXT);
+
+        card.setBorder(
+            new CompoundBorder(
+                new LineBorder(accent, 1, true),
+                new EmptyBorder(7, 10, 7, 10)
+            )
+        );
+
+        card.setFocusPainted(false);
+        card.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        JPanel textPanel = new JPanel();
+
+        textPanel.setOpaque(false);
+        textPanel.setLayout(
+            new BoxLayout(textPanel, BoxLayout.Y_AXIS)
+        );
+
+        JLabel pcLabel = new JLabel(computerId);
+
+        pcLabel.setFont(new Font("SansSerif", Font.BOLD, 12));
+        pcLabel.setForeground(TEXT);
+
+        JLabel detailLabel = new JLabel(detail);
+
+        detailLabel.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        detailLabel.setForeground(TEXT);
+
+        textPanel.add(pcLabel);
+        textPanel.add(Box.createVerticalStrut(3));
+        textPanel.add(detailLabel);
+
+        JLabel badge = new JLabel(status.toUpperCase());
+
+        badge.setOpaque(true);
+        badge.setBackground(accent);
+        badge.setForeground(TEXT);
+
+        badge.setFont(new Font("SansSerif", Font.BOLD, 10));
+        badge.setBorder(new EmptyBorder(5, 8, 5, 8));
+
+        card.add(textPanel, BorderLayout.CENTER);
+        card.add(badge, BorderLayout.EAST);
+
+        card.setPreferredSize(new Dimension(0, 48));
+        card.setMaximumSize(
+            new Dimension(Integer.MAX_VALUE, 48)
+        );
+
+        card.addActionListener(e -> openComputer(computerId));
+
+        return card;
+    }
+
+    private void openComputer(String computerId) {
+
+        showPage("Computers", computersButton);
+
+        for (int i = 0; i < computerModel.getRowCount(); i++) {
+
+            String id = String.valueOf(
+                computerModel.getValueAt(i, 0)
+            );
+
+            if (id.equals(computerId)) {
+
+                int viewRow =
+                    computerTable.convertRowIndexToView(i);
+
+                if (viewRow >= 0) {
+
+                    computerTable.setRowSelectionInterval(
+                        viewRow, viewRow
+                    );
+
+                    computerTable.scrollRectToVisible(
+                        computerTable.getCellRect(viewRow, 0, true)
+                    );
+                }
+
+                break;
+            }
+        }
+    }
+
+    // ================= COUNT STATUS =================
+
+    private int countStatus(String status) {
+
+        int count = 0;
+
+        for (ComputerInfo computer : computers) {
+
+            if (computer.status.equalsIgnoreCase(status)) {
                 count++;
             }
         }
@@ -1248,124 +1783,84 @@ public class AdminDashboard extends JFrame {
         return count;
     }
 
+    // ================= TABLE STYLE =================
+
     private void styleTable(JTable table) {
 
-        table.setFont(
-            new Font("SansSerif", Font.PLAIN, 14)
-        );
-
+        table.setFont(new Font("SansSerif", Font.PLAIN, 14));
         table.setForeground(TEXT);
         table.setBackground(Color.WHITE);
+
         table.setGridColor(new Color(230, 230, 230));
         table.setRowHeight(35);
 
         table.setSelectionBackground(PINK);
         table.setSelectionForeground(TEXT);
 
+        table.setRowSelectionAllowed(true);
+        table.setColumnSelectionAllowed(false);
+        table.setCellSelectionEnabled(false);
+        table.setSelectionMode(
+            ListSelectionModel.SINGLE_SELECTION
+        );
+
+        table.setFocusable(true);
+
         table.setShowVerticalLines(false);
         table.setShowHorizontalLines(true);
 
         JTableHeader header = table.getTableHeader();
 
-        header.setFont(
-            new Font("SansSerif", Font.BOLD, 14)
-        );
-
+        header.setFont(new Font("SansSerif", Font.BOLD, 14));
         header.setBackground(SAGE);
         header.setForeground(TEXT);
+
         header.setPreferredSize(new Dimension(0, 40));
         header.setReorderingAllowed(false);
-
-        // CLEAR PINK SELECTION WHEN CLICKING OUTSIDE THE TABLE
-        table.addFocusListener(
-            new java.awt.event.FocusAdapter() {
-
-                @Override
-                public void focusLost(
-                    java.awt.event.FocusEvent e
-                ) {
-
-                    Component next = e.getOppositeComponent();
-
-                    if (next == null
-                            || !SwingUtilities.isDescendingFrom(
-                                next, table
-                            )) {
-
-                        table.clearSelection();
-                    }
-                }
-            }
-        );
     }
 
-    // THEME-MATCHED SCROLLBARS
+    // ================= SCROLLBARS =================
+
     private void styleScrollPane(JScrollPane scrollPane) {
 
         scrollPane.setBorder(
-            new LineBorder(
-                new Color(225, 226, 216),
-                1,
-                true
-            )
+            new LineBorder(new Color(225, 226, 216), 1, true)
         );
 
         scrollPane.getViewport().setBackground(Color.WHITE);
 
-        scrollPane.getVerticalScrollBar()
-            .setUnitIncrement(16);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        scrollPane.getHorizontalScrollBar().setUnitIncrement(16);
 
-        scrollPane.getHorizontalScrollBar()
-            .setUnitIncrement(16);
-
-        styleScrollBar(
-            scrollPane.getVerticalScrollBar()
-        );
-
-        styleScrollBar(
-            scrollPane.getHorizontalScrollBar()
-        );
+        styleScrollBar(scrollPane.getVerticalScrollBar());
+        styleScrollBar(scrollPane.getHorizontalScrollBar());
     }
 
     private void styleScrollBar(JScrollBar scrollBar) {
 
-        scrollBar.setPreferredSize(
-            new Dimension(11, 11)
-        );
-
+        scrollBar.setPreferredSize(new Dimension(11, 11));
         scrollBar.setBackground(CREAM);
         scrollBar.setForeground(PINK);
         scrollBar.setBorder(null);
 
         scrollBar.setUI(new BasicScrollBarUI() {
 
-            private Color trackColor =
-                new Color(246, 245, 237);
-
-            private Color thumbColor =
-                new Color(224, 184, 194);
-
             private final Color thumbHoverColor =
-                new Color(210, 157, 173);
+                new Color(190, 210, 170);
 
             @Override
             protected void configureScrollBarColors() {
-
-                thumbColor = new Color(224, 184, 194);
-                trackColor = new Color(246, 245, 237);
+                this.thumbColor = PINK;
+                this.trackColor = CREAM;
             }
 
             @Override
-            protected JButton createDecreaseButton(
-                int orientation
-            ) {
+            protected JButton createDecreaseButton(int orientation) {
                 return createZeroButton();
             }
 
             @Override
-            protected JButton createIncreaseButton(
-                int orientation
-            ) {
+            protected JButton createIncreaseButton(int orientation) {
                 return createZeroButton();
             }
 
@@ -1373,17 +1868,9 @@ public class AdminDashboard extends JFrame {
 
                 JButton button = new JButton();
 
-                button.setPreferredSize(
-                    new Dimension(0, 0)
-                );
-
-                button.setMinimumSize(
-                    new Dimension(0, 0)
-                );
-
-                button.setMaximumSize(
-                    new Dimension(0, 0)
-                );
+                button.setPreferredSize(new Dimension(0, 0));
+                button.setMinimumSize(new Dimension(0, 0));
+                button.setMaximumSize(new Dimension(0, 0));
 
                 button.setFocusable(false);
                 button.setBorder(null);
@@ -1395,11 +1882,9 @@ public class AdminDashboard extends JFrame {
             protected void paintTrack(
                 Graphics graphics,
                 JComponent component,
-                Rectangle bounds
-            ) {
+                Rectangle bounds) {
 
-                Graphics2D g2 =
-                    (Graphics2D) graphics.create();
+                Graphics2D g2 = (Graphics2D) graphics.create();
 
                 g2.setRenderingHint(
                     RenderingHints.KEY_ANTIALIASING,
@@ -1413,8 +1898,7 @@ public class AdminDashboard extends JFrame {
                     bounds.y + 2,
                     Math.max(0, bounds.width - 4),
                     Math.max(0, bounds.height - 4),
-                    8,
-                    8
+                    8, 8
                 );
 
                 g2.dispose();
@@ -1424,16 +1908,13 @@ public class AdminDashboard extends JFrame {
             protected void paintThumb(
                 Graphics graphics,
                 JComponent component,
-                Rectangle bounds
-            ) {
+                Rectangle bounds) {
 
-                if (bounds.isEmpty()
-                        || !scrollbar.isEnabled()) {
+                if (bounds.isEmpty() || !scrollbar.isEnabled()) {
                     return;
                 }
 
-                Graphics2D g2 =
-                    (Graphics2D) graphics.create();
+                Graphics2D g2 = (Graphics2D) graphics.create();
 
                 g2.setRenderingHint(
                     RenderingHints.KEY_ANTIALIASING,
@@ -1451,14 +1932,15 @@ public class AdminDashboard extends JFrame {
                     bounds.y + 2,
                     Math.max(0, bounds.width - 4),
                     Math.max(0, bounds.height - 4),
-                    8,
-                    8
+                    8, 8
                 );
 
                 g2.dispose();
             }
         });
     }
+
+    // ================= LOGOUT =================
 
     private void logout() {
 
@@ -1471,11 +1953,16 @@ public class AdminDashboard extends JFrame {
 
         if (choice == JOptionPane.YES_OPTION) {
 
-            dispose();
+            if (refreshTimer != null) {
+                refreshTimer.stop();
+            }
 
+            dispose();
             new AdminLogin().setVisible(true);
         }
     }
+
+    // ================= MAIN =================
 
     public static void main(String[] args) {
 
