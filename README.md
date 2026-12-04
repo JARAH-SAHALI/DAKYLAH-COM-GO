@@ -1,14 +1,14 @@
 # 💻 COM & GO
 
-\<h1 align="center">COM & GO\</h1>
+<h1 align="center">COM & GO\</h1>
 
-\<p align="center">
-&#x20; \<strong>Computer Laboratory Monitoring and Student Usage Management System\</strong>
-&#x20; \<br>
-&#x20; A Java-Based Computer Laboratory Management System
-&#x20; \<br>\<br>
-&#x20; \<em>Smarter Monitoring. Better Management. Greater Efficiency.\</em>
-\</p>
+<p align="center">
+<strong>Computer Laboratory Monitoring and Student Usage Management System\</strong>
+<br>
+A Java-Based Computer Laboratory Management System
+<br>\<br>
+<em>Smarter Monitoring. Better Management. Greater Efficiency.\</em>
+</p>
 
 ---
 
@@ -153,4 +153,4 @@ The following sections showcase the main interfaces and functionalities of the C
 
 ---
 
-\<p align="center">   \<strong>💻 COM & GO\</strong>   \<br>\<br>   \<strong>SMARTER MONITORING. BETTER MANAGEMENT. GREATER EFFICIENCY.\</strong>   \<br>\<br>   \<em>Making Computer Laboratory Management Simple, Organized, and Efficient.\</em>   \<br>\<br>   \<strong>DEVELOPED BY DAKYLAH – TEAM 5\</strong>   \<br>   BSIT 2112 | OOP101   \<br>   Batangas State University – The National Engineering University \</p>
+<p align="center">   <strong>💻 COM & GO</strong>   <br></br>   <strong>SMARTER MONITORING. BETTER MANAGEMENT. GREATER EFFICIENCY.</strong>   <br>\<br>   <em>Making Computer Laboratory Management Simple, Organized, and Efficient.</em>   <br>\<br>   <strong>DEVELOPED BY DAKYLAH – TEAM 5</strong>   <br>   BSIT 2112 | OOP101   <br>   Batangas State University – The National Engineering University </p>
