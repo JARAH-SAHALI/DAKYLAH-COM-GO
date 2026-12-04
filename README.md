@@ -95,25 +95,29 @@ The project aims to address the following challenges in computer laboratory mana
 | **Sahali, Princess Jarah E.** | Java development, student and administrator GUI creation, system implementation, database integration, and debugging.                                                                       |
 | **Valino, Kyle L.**           | System analysis and technical documentation, including project background, objectives, scope, requirements, flowcharts, and system diagrams.                                                |
 
-## 🖼️ Sample Screenshots
+## 📸 System Screenshots
 
 The following sections showcase the main interfaces and functionalities of the Com & Go system.
 
-### Student Interface
+## 1. Student Interface
 
-*Add screenshot here.*
 
-### Administrator Dashboard
 
-*Add screenshot here.*
+## 2. Administrator Login
 
-### Computer Availability
 
-*Add screenshot here.*
 
-### Student Usage Records
+## 3. Administrator Dashboard
 
-*Add screenshot here.*
+
+
+## 4. Computer Availability
+
+
+
+## 5. Student Usage Records
+
+
 
 ## ⚠️ Known Limitations
 
