@@ -1,22 +1,65 @@
-
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridLayout;
+import java.awt.Image;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
+import java.awt.Toolkit;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.swing.*;
-import javax.swing.border.*;
+
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollBar;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
+import javax.swing.Timer;
+import javax.swing.UIManager;
+import javax.swing.border.CompoundBorder;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
 import javax.swing.plaf.basic.BasicScrollBarUI;
-import javax.swing.table.*;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 
 public class AdminDashboard extends JFrame {
 
-    // ================= COLORS =================
+    //COLORS
 
     private final Color SAGE = new Color(215, 226, 195);
     private final Color DARK_SAGE = new Color(215, 226, 195);
@@ -41,7 +84,11 @@ public class AdminDashboard extends JFrame {
     private boolean refreshInProgress = false;
     private Timer refreshTimer;
 
-    // ================= LAYOUT =================
+    // TIME-OUT POPUP NOTIFICATIONS
+
+    private final Set<String> notifiedStudents = new HashSet<>();
+
+    //LAYOUT
 
     private CardLayout cardLayout;
     private JPanel mainPanel;
@@ -52,7 +99,7 @@ public class AdminDashboard extends JFrame {
     private JButton recordsButton;
     private JButton notificationsButton;
 
-    // ================= DASHBOARD =================
+    //DASHBOARD
 
     private JLabel totalLabel;
     private JLabel availableLabel;
@@ -70,7 +117,7 @@ public class AdminDashboard extends JFrame {
     private JPanel notificationPreviewList;
     private JPanel notificationFullList;
 
-    // ================= TABLES =================
+    //TABLES
 
     private JTable computerTable;
     private DefaultTableModel computerModel;
@@ -81,7 +128,7 @@ public class AdminDashboard extends JFrame {
     private JTable recordsTable;
     private DefaultTableModel recordsModel;
 
-    // ================= DATA CLASSES =================
+    //DATA CLASSES
 
     private static class ComputerInfo {
         String computerId;
@@ -135,7 +182,7 @@ public class AdminDashboard extends JFrame {
         }
     }
 
-    // ================= CONSTRUCTOR =================
+    //CONSTRUCTOR
 
     public AdminDashboard() {
 
@@ -158,7 +205,7 @@ public class AdminDashboard extends JFrame {
         setVisible(true);
     }
 
-    // ================= POPUP THEME =================
+    //POPUP THEME
 
     private void applyThemeDefaults() {
 
@@ -214,7 +261,7 @@ public class AdminDashboard extends JFrame {
         });
     }
 
-    // ================= BACKEND REQUESTS =================
+    //BACKEND REQUESTS
 
     private String sendGetRequest(String endpoint) throws Exception {
 
@@ -352,7 +399,7 @@ public class AdminDashboard extends JFrame {
         }.execute();
     }
 
-    // ================= COMPUTER ACTIONS =================
+    //COMPUTER ACTIONS
 
     private void changeComputerStatus(
             String computerId, String newStatus) {
@@ -545,7 +592,7 @@ public class AdminDashboard extends JFrame {
         changeComputerStatus(computerId, selectedStatus);
     }
 
-    // ================= JSON PARSING =================
+    //JSON PARSING
 
     private List<ComputerInfo> parseComputers(String json) {
 
@@ -651,7 +698,7 @@ public class AdminDashboard extends JFrame {
         return value.replace("T", " ");
     }
 
-    // ================= FIND STUDENT =================
+    //FIND STUDENT
 
     private StudentInfo findActiveStudent(String computerId) {
 
@@ -667,7 +714,192 @@ public class AdminDashboard extends JFrame {
         return null;
     }
 
-    // ================= LAYOUT =================
+    // CHECK STUDENT TIME-OUT
+
+    private boolean isTimeOutReached(StudentInfo student) {
+
+        if (student == null
+                || !student.status.equalsIgnoreCase("Active")
+                || student.expectedTimeOut == null
+                || student.expectedTimeOut.equals("-")
+                || student.expectedTimeOut.isEmpty()) {
+
+            return false;
+        }
+
+        try {
+
+            String timeValue =
+                student.expectedTimeOut.replace(" ", "T");
+
+            try {
+
+                OffsetDateTime expectedTime =
+                    OffsetDateTime.parse(timeValue);
+
+                return !OffsetDateTime.now().isBefore(expectedTime);
+
+            } catch (DateTimeParseException ex) {
+
+                LocalDateTime expectedTime =
+                    LocalDateTime.parse(timeValue);
+
+                return !LocalDateTime.now().isBefore(expectedTime);
+            }
+
+        } catch (DateTimeParseException ex) {
+
+            System.err.println(
+                "Unable to read expected time-out: "
+                + student.expectedTimeOut
+            );
+
+            return false;
+        }
+    }
+
+    // PLAY TIME-OUT ALERT SOUND
+
+    private void playTimeOutSound() {
+        Toolkit.getDefaultToolkit().beep();
+    }
+
+    // CHECK AND SHOW TIME-OUT POPUPS
+
+    private void checkTimeOutPopups() {
+
+        for (StudentInfo student : students) {
+
+            if (!isTimeOutReached(student)) {
+                continue;
+            }
+
+            String notificationId;
+
+            if (student.id != null && !student.id.isEmpty()) {
+                notificationId = student.id;
+            } else {
+                notificationId = student.computerId + "|"
+                    + student.studentNumber + "|"
+                    + student.timeIn;
+            }
+
+            if (notifiedStudents.contains(notificationId)) {
+                continue;
+            }
+
+            notifiedStudents.add(notificationId);
+
+            SwingUtilities.invokeLater(() -> {
+
+                playTimeOutSound();
+
+                JPanel alertPanel = new JPanel();
+
+                alertPanel.setLayout(
+                    new BoxLayout(alertPanel, BoxLayout.Y_AXIS)
+                );
+
+                alertPanel.setBackground(CREAM);
+                alertPanel.setBorder(
+                    new EmptyBorder(15, 20, 15, 20)
+                );
+
+                JLabel title = new JLabel("TIME-OUT REACHED!");
+
+                title.setFont(
+                    new Font("SansSerif", Font.BOLD, 18)
+                );
+
+                title.setForeground(new Color(180, 65, 65));
+                title.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+                JLabel computerLabel = new JLabel(
+                    "Computer: " + student.computerId
+                );
+
+                computerLabel.setFont(
+                    new Font("SansSerif", Font.BOLD, 14)
+                );
+
+                computerLabel.setForeground(TEXT);
+                computerLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+                JLabel nameLabel = new JLabel(
+                    "Student: " + student.studentName
+                );
+
+                nameLabel.setFont(
+                    new Font("SansSerif", Font.PLAIN, 13)
+                );
+
+                nameLabel.setForeground(TEXT);
+                nameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+                JLabel numberLabel = new JLabel(
+                    "Student Number: " + student.studentNumber
+                );
+
+                numberLabel.setFont(
+                    new Font("SansSerif", Font.PLAIN, 13)
+                );
+
+                numberLabel.setForeground(TEXT);
+                numberLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+                JLabel timeLabel = new JLabel(
+                    "Expected Time Out: " + student.expectedTimeOut
+                );
+
+                timeLabel.setFont(
+                    new Font("SansSerif", Font.PLAIN, 13)
+                );
+
+                timeLabel.setForeground(TEXT);
+                timeLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+                JLabel reminder = new JLabel(
+                    "The student's expected computer usage time has ended."
+                );
+
+                reminder.setFont(
+                    new Font("SansSerif", Font.PLAIN, 12)
+                );
+
+                reminder.setForeground(TEXT);
+                reminder.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+                alertPanel.add(title);
+                alertPanel.add(Box.createVerticalStrut(12));
+                alertPanel.add(computerLabel);
+                alertPanel.add(Box.createVerticalStrut(5));
+                alertPanel.add(nameLabel);
+                alertPanel.add(Box.createVerticalStrut(5));
+                alertPanel.add(numberLabel);
+                alertPanel.add(Box.createVerticalStrut(5));
+                alertPanel.add(timeLabel);
+                alertPanel.add(Box.createVerticalStrut(12));
+                alertPanel.add(reminder);
+
+                int choice = JOptionPane.showOptionDialog(
+                    this,
+                    alertPanel,
+                    "Com & Go - Time-Out Alert",
+                    JOptionPane.DEFAULT_OPTION,
+                    JOptionPane.WARNING_MESSAGE,
+                    null,
+                    new Object[]{"View Computer", "Close"},
+                    "View Computer"
+                );
+
+                if (choice == 0) {
+                    openComputer(student.computerId);
+                }
+            });
+        }
+    }
+
+    //LAYOUT
 
     private void createLayout() {
 
@@ -692,7 +924,7 @@ public class AdminDashboard extends JFrame {
         cardLayout.show(mainPanel, "Dashboard");
     }
 
-    // ================= SIDEBAR =================
+    //SIDEBAR
 
     private JPanel createSidebar() {
 
@@ -829,7 +1061,7 @@ public class AdminDashboard extends JFrame {
         activeButton.setForeground(TEXT);
     }
 
-    // ================= DASHBOARD =================
+    //DASHBOARD
 
     private JPanel createDashboardPanel() {
 
@@ -994,7 +1226,7 @@ public class AdminDashboard extends JFrame {
         return card;
     }
 
-    // ================= DONUT CHART =================
+    //DONUT CHART
 
     private JPanel createStatusChartPanel() {
 
@@ -1182,7 +1414,7 @@ public class AdminDashboard extends JFrame {
         }
     }
 
-    // ================= COMPUTER MANAGEMENT =================
+    //COMPUTER MANAGEMENT
 
     private JPanel createComputerManagementPanel() {
 
@@ -1300,7 +1532,7 @@ public class AdminDashboard extends JFrame {
         return panel;
     }
 
-    // ================= CURRENT STUDENT USAGE =================
+    //CURRENT STUDENT USAGE
 
     private JPanel createRecentUsagePanel() {
 
@@ -1359,7 +1591,7 @@ public class AdminDashboard extends JFrame {
         return panel;
     }
 
-    // ================= STUDENT RECORDS =================
+    //STUDENT RECORDS
 
     private JPanel createRecordsPanel() {
 
@@ -1428,7 +1660,7 @@ public class AdminDashboard extends JFrame {
         return panel;
     }
 
-    // ================= NOTIFICATIONS =================
+    //NOTIFICATIONS
 
     private JPanel createNotificationsPanel() {
 
@@ -1446,7 +1678,7 @@ public class AdminDashboard extends JFrame {
         title.setHorizontalAlignment(SwingConstants.CENTER);
 
         JLabel message = new JLabel(
-            "Current computer status updates"
+            "Computer status updates and student time-out alerts"
         );
 
         message.setFont(new Font("SansSerif", Font.PLAIN, 15));
@@ -1483,7 +1715,7 @@ public class AdminDashboard extends JFrame {
         return panel;
     }
 
-    // ================= UPDATE ALL PANELS =================
+    //UPDATE ALL PANELS
 
     private void updateAllPanels() {
 
@@ -1492,6 +1724,8 @@ public class AdminDashboard extends JFrame {
         updateRecentUsageTable();
         updateSummary();
         updateNotifications();
+
+        checkTimeOutPopups();
 
         mainPanel.revalidate();
         mainPanel.repaint();
@@ -1609,6 +1843,33 @@ public class AdminDashboard extends JFrame {
 
         int count = 0;
 
+        // TIME-OUT NOTIFICATIONS
+
+        for (StudentInfo student : students) {
+
+            if (!isTimeOutReached(student)) {
+                continue;
+            }
+
+            if (preview && count >= 4) break;
+
+            JButton notification = createNotificationCard(
+                student.computerId,
+                "TIME-OUT REACHED",
+                "Expected time-out reached — " + student.studentName,
+                LIGHT_RED
+            );
+
+            notification.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            list.add(notification);
+            list.add(Box.createVerticalStrut(5));
+
+            count++;
+        }
+
+        // COMPUTER STATUS NOTIFICATIONS
+
         for (ComputerInfo computer : computers) {
 
             boolean occupied =
@@ -1619,10 +1880,14 @@ public class AdminDashboard extends JFrame {
 
             if (!occupied && !defective) continue;
 
-            if (preview && count >= 4) break;
-
             StudentInfo student =
                 findActiveStudent(computer.computerId);
+
+            if (occupied && isTimeOutReached(student)) {
+                continue;
+            }
+
+            if (preview && count >= 4) break;
 
             String detail;
             Color accent;
@@ -1659,7 +1924,7 @@ public class AdminDashboard extends JFrame {
         if (count == 0) {
 
             JLabel empty = new JLabel(
-                "No occupied or defective computers."
+                "No current notifications."
             );
 
             empty.setFont(new Font("SansSerif", Font.PLAIN, 13));
@@ -1767,7 +2032,7 @@ public class AdminDashboard extends JFrame {
         }
     }
 
-    // ================= COUNT STATUS =================
+    //COUNT STATUS
 
     private int countStatus(String status) {
 
@@ -1783,7 +2048,7 @@ public class AdminDashboard extends JFrame {
         return count;
     }
 
-    // ================= TABLE STYLE =================
+    //TABLE STYLE
 
     private void styleTable(JTable table) {
 
@@ -1819,7 +2084,7 @@ public class AdminDashboard extends JFrame {
         header.setReorderingAllowed(false);
     }
 
-    // ================= SCROLLBARS =================
+    //SCROLLBARS
 
     private void styleScrollPane(JScrollPane scrollPane) {
 
@@ -1940,7 +2205,7 @@ public class AdminDashboard extends JFrame {
         });
     }
 
-    // ================= LOGOUT =================
+    //LOGOUT
 
     private void logout() {
 
@@ -1962,7 +2227,7 @@ public class AdminDashboard extends JFrame {
         }
     }
 
-    // ================= MAIN =================
+    //MAIN
 
     public static void main(String[] args) {
 
