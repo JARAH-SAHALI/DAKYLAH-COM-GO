@@ -1,153 +1,168 @@
- <h1 align="center">💻 COM & GO</h1>
+<h1 align="center">💻 COM & GO\</h1>
+
+<h3 align="center">Computer Laboratory Monitoring and Student Usage Management System</h3>
 
 <p align="center">
-<strong>Computer Laboratory Monitoring and Student Usage Management System</strong>
-<br>
-A Java-Based Computer Laboratory Management System
-<br><br>
-<em>Smarter Monitoring. Better Management. Greater Efficiency.</em>
-</p>
+<strong>A Java-Based Computer Laboratory Management System\</strong>
+
+\</p>
 
 ---
 
-## 📌 Project Overview
+## 📌 PROJECT DESCRIPTION
 
-**Com & Go** is a Java-based application designed to monitor computer availability and manage student usage in a university computer laboratory. It provides separate interfaces for students and administrators, helping make computer assignments, availability monitoring, and student record management more organized and efficient.
+Com & Go is a Java-based application designed to monitor computer availability and manage student usage in the university's computer laboratory. The system provides separate student and administrator interfaces connected to a shared backend and database to make computer laboratory monitoring more organized and efficient.
 
-## 📖 Table of Contents
+The student interface allows students to view available computers and submit their usage information, while the administrator interface provides tools for monitoring computer statuses and managing student usage records.
 
-- [Problem Being Addressed](#-problem-being-addressed)
-- [Project Objectives](#-project-objectives)
-- [Target Users](#-target-users)
-- [Main Features](#-main-features)
-- [Technologies Used](#-technologies-used)
-- [OOP Concepts Demonstrated](#-oop-concepts-demonstrated)
-- [Team Members and Responsibilities](#-team-members-and-responsibilities)
-- [Sample Screenshots](#️-sample-screenshots)
-- [Known Limitations](#️-known-limitations)
-- [Future Improvements](#-future-improvements)
-- [How to Run the Program](#-how-to-run-the-program)
+## 🎯 PROBLEM BEING ADDRESSED
 
----
-
-## 🎯 Problem Being Addressed
-
-The project aims to address the following challenges in computer laboratory management:
+The project addresses the following problems:
 
 - Difficulty monitoring available and occupied computers.
 - Manual tracking of student computer assignments.
-- Difficulty managing and organizing student usage records.
-- Lack of an organized system for monitoring computer availability.
+- Difficulty managing student usage records.
+- Lack of an organized computer availability monitoring system.
 
-## 🎯 Project Objectives
+## 🎯 PROJECT OBJECTIVES
 
 - Develop an organized computer laboratory monitoring system.
 - Allow students to select available computers.
 - Monitor computer availability and usage.
-- Manage and organize student usage records.
-- Provide administrators with an organized dashboard for monitoring laboratory activities.
+- Manage student usage records.
+- Provide administrators with an organized dashboard.
+- Connect the student and administrator interfaces to a shared database.
 
-## 👥 Target Users
+## 👥 TARGET USERS
 
-| **User**       | **Description**                                              |
-| -------------- | ------------------------------------------------------------ |
-| Students       | View available computers and submit their usage information. |
-| Administrators | Monitor computer statuses and manage student usage records.  |
+| **USER**       | **DESCRIPTION**                                        |
+| -------------- | ------------------------------------------------------ |
+| Students       | View available computers and submit usage information. |
+| Administrators | Monitor computer statuses and manage student records.  |
 
-## ⚙️ Main Features
+## ⚙️ MAIN FEATURES
 
-| **Feature**           | **Description**                                                              |
+| **FEATURE**           | **DESCRIPTION**                                                              |
 | --------------------- | ---------------------------------------------------------------------------- |
 | Computer Availability | Displays the current status of laboratory computers.                         |
-| Computer Selection    | Allows students to select an available computer.                             |
-| Student Information   | Collects the necessary student information before computer assignment.       |
+| Computer Selection    | Allows students to select available computers.                               |
+| Student Information   | Collects student information before computer usage.                          |
 | Admin Dashboard       | Provides administrators with an overview of computer usage and availability. |
-| Usage Records         | Stores and organizes student usage information.                              |
-| Time-Out Notification | Notifies administrators when a student's expected time-out is reached.       |
+| Usage Records         | Stores and displays student usage information.                               |
+| Computer Management   | Allows administrators to manage computer statuses.                           |
+| Time-Out Notification | Provides notifications related to expected student time-outs.                |
+| Database Connection   | Connects the application to a shared database through the backend.           |
 
-## 🧰 Technologies Used
+## 🧰 TECHNOLOGIES USED
 
-- **Java** – Main programming language.
-- **Java Swing** – Used to develop the graphical user interfaces.
-- **Spring Boot** – Used for backend application functionality.
-- **PostgreSQL (Supabase)** – Used for database storage and management.
-- **Git and GitHub** – Used for version control and collaboration.
-- **Visual Studio Code** – Used as the development environment.
+| **TECHNOLOGY**      | **PURPOSE**                                                  |
+| ------------------- | ------------------------------------------------------------ |
+| Java                | Main programming language.                                   |
+| Java Swing          | Development of the graphical user interfaces.                |
+| Spring Boot         | Backend application and REST API.                            |
+| Supabase PostgreSQL | Database for storing computer and student usage information. |
+| Maven               | Backend project and dependency management.                   |
+| Visual Studio Code  | Development environment.                                     |
+| Git and GitHub      | Source code management and project collaboration.            |
 
-## 🧩 OOP Concepts Demonstrated
+## 👨‍💻 TEAM MEMBERS AND ROLES
 
-| **OOP Concept**          | **Application in Com & Go**                                                                                                                            |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Classes and Objects      | Uses classes such as `User`, `Student`, `Admin`, `Computer`, and `UsageRecord` to represent the main components of the system.                         |
-| Methods                  | Performs system functions such as displaying available computers, selecting computers, submitting student information, and updating computer statuses. |
-| Encapsulation            | Protects important information, such as student details, computer information, and usage records, through controlled access to data.                   |
-| Inheritance              | Uses a parent class called `User` for common information shared by the `Student` and `Admin` classes.                                                  |
-| Polymorphism             | Allows shared methods to have different implementations depending on the user's role.                                                                  |
-| Abstraction              | Represents common characteristics and behaviors while allowing specific user classes to handle their own responsibilities.                             |
-| Exception Handling       | Handles possible errors such as empty input fields, invalid student numbers, missing information, and attempts to select unavailable computers.        |
-| Arrays and Data Handling | Uses arrays or other data structures to organize computer information, student details, computer statuses, and usage records.                          |
+| **TEAM MEMBER**               | **ASSIGNED TASKS**                                                                                                                                                                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ramirez, Daniella V.**      | Responsible for project documentation and system testing, including organizing and formatting the written report, preparing test cases, recording testing results, preparing system screenshots, and assisting with the final presentation. |
+| **Sahali, Princess Jarah E.** | Responsible for developing the Com & Go system using Java, creating the student and administrator graphical user interfaces (GUI), implementing system functionalities, connecting the system to the database, and fixing coding errors.    |
+| **Valino, Kyle L.**           | Responsible for system analysis and technical documentation, including preparing the system background, objectives, scope, and limitations, identifying system requirements, and creating the flowcharts and other system diagrams.         |
 
-## 👨‍💻 Team Members and Responsibilities
+---
 
-| **Team Member**               | **Assigned Responsibilities**                                                                                                                                                               |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Ramirez, Daniella V.**      | Project documentation and system testing, including report formatting, test case preparation, recording testing results, organizing screenshots, and assisting with the final presentation. |
-| **Sahali, Princess Jarah E.** | Java development, student and administrator GUI creation, system implementation, database integration, and debugging.                                                                       |
-| **Valino, Kyle L.**           | System analysis and technical documentation, including project background, objectives, scope, requirements, flowcharts, and system diagrams.                                                |
+## 🧩 OOP CONCEPTS DEMONSTRATED
+
+| **OOP CONCEPT**            | **APPLICATION IN COM & GO**                                                                                                                                                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Classes and Objects        | The system uses classes such as `Main`, `AdminLogin`, `AdminDashboard`, and `StudentInterface` to organize its different components and functionalities. Objects are created from these classes to run the application and manage its operations. |
+| Encapsulation              | Class members and methods are organized within their respective classes. Access modifiers are used to control access to class members.                                                                                                            |
+| Inheritance                | The `AdminLogin`, `AdminDashboard`, and `StudentInterface` classes inherit from `JFrame`. Other classes also extend Swing or Java classes, such as `DonutChart` extending `JPanel`.                                                               |
+| Polymorphism               | Method overriding is demonstrated through customized behavior in inherited classes, such as overriding `paintComponent()` to display the dashboard chart.                                                                                         |
+| Methods                    | Methods perform specific system operations, such as loading computer information, submitting student bookings, refreshing backend data, updating computer statuses, and displaying records.                                                       |
+| Exception Handling         | Exception handling is used to manage possible errors during application operations, including backend communication and data processing.                                                                                                          |
+| Arrays and Data Structures | Arrays and collections such as lists are used to organize computer information, student records, and other application data.                                                                                                                      |
+
+## 🚀 INSTRUCTIONS FOR RUNNING THE PROGRAM
+
+1. Download or clone the Com & Go repository.
+2. Make sure Java and the required backend configuration are available.
+3. Open the project using a Java IDE.
+4. Run `Main.java` to access the Student Interface.
+5. Run `AdminLogin.java` to access the Administrator Interface.
+6. Make sure the backend and database are running for the system to function properly.
+
+**Note:** A configured backend and database connection are required to use the complete system.
 
 ## 📸 System Screenshots
 
-The following sections showcase the main interfaces and functionalities of the Com & Go system.
+### 1. Student Interface
+![Student Interface](screenshots/student-interface.png)
 
-## 1. Student Interface
+### 2. Administrator Login
+![Admin Login](screenshots/admin-login.png)
 
+### 3. Administrator Dashboard
+![Admin Dashboard](screenshots/admin-dashboard.png)
 
+### 4. Computer Availability
+![Computer Availability](screenshots/computer-availability.png)
 
-## 2. Administrator Login
-
-
-
-## 3. Administrator Dashboard
-
-
-
-## 4. Computer Availability
-
+### 5. Student Usage Records
+![Student Records](screenshots/student-records.png)
 
 
-## 5. Student Usage Records
+---
 
+## 📊 UML CLASS DIAGRAM
 
+The UML Class Diagram illustrates the structure of the Com & Go system, including its main classes, attributes, methods, and relationships. It provides a visual representation of how the different classes are organized and connected within the application.
 
-## ⚠️ Known Limitations
+\<p align="center">
+&#x20; \<img src="./screenshots/UML-diagram.png" alt="Com & Go UML Class Diagram" width="900">
+\</p>
 
-- Administrators must manually end student sessions.
+---
+
+## ⚠️ KNOWN LIMITATIONS
+
+- Administrators must manually manage certain student session activities.
 - The system cannot automatically detect hardware or software problems.
 - The system does not provide remote computer control.
 - A working network connection and accessible database are required.
+- System operations that depend on the backend cannot be completed when the backend or database is unavailable.
 
-## 🔮 Future Improvements
+## 🔮 FUTURE IMPROVEMENTS
 
-- Improve the overall user interface and user experience.
+- Improve the user interface and overall user experience.
 - Add more detailed computer usage reports.
-- Enhance database management and record organization.
-- Improve system performance, security, and reliability.
+- Enhance database management and monitoring.
+- Improve system performance and reliability.
+- Add additional monitoring and notification capabilities.
 
-## 🚀 How to Run the Program
-
-1. Clone or download this repository.
-2. Install the Java Development Kit (JDK).
-3. Open the project in your preferred Java IDE.
-4. Configure the backend and database connection.
-5. Make sure the backend application is running.
-6. Locate the main Java class.
-7. Run the program.
-
-## 🤝 GitHub Contributions
+## 🏆 PROJECT CONTRIBUTORS
 
 **DAKYLAH – TEAM 5**
 
-| **Team Member**               | **Contribution**                                                                |
+1. Ramirez, Daniella V.
+2. Sahali, Princess Jarah E.
+3. Valino, Kyle L.
+
+**COURSE:** OOP101 – Object-Oriented Programming
+
+**SECTION:** BSIT 2112
+
+**INSTITUTION:** Batangas State University – The National Engineering University
+
+---
+
+## 🤝 GITHUB CONTRIBUTIONS
+
+| **TEAM MEMBER**               | **CONTRIBUTION**                                                                |
 | ----------------------------- | ------------------------------------------------------------------------------- |
 | **Ramirez, Daniella V.**      | Project documentation and system testing.                                       |
 | **Sahali, Princess Jarah E.** | Java development, GUI creation, system implementation, and database connection. |
@@ -155,4 +170,6 @@ The following sections showcase the main interfaces and functionalities of the C
 
 ---
 
-<p align="center">   <strong>💻 COM & GO</strong>   <br><br>   <strong>SMARTER MONITORING. BETTER MANAGEMENT. GREATER EFFICIENCY.</strong>   <br><br>   <em>Making Computer Laboratory Management Simple, Organized, and Efficient.</em>   <br><br>   <strong>DEVELOPED BY DAKYLAH – TEAM 5</strong>   <br>   BSIT 2112 | OOP101   <br>   Batangas State University – The National Engineering University </p>
+<h1 align="center">💻 COM & GO\</h1>
+
+<p align="center">  <strong>DEVELOPED BY DAKYLAH – TEAM 5</strong>   <br>   <strong>BSIT 2112 | OOP101</strong> </p>
