@@ -123,7 +123,7 @@ The project addresses the following problems:
 The UML Class Diagram illustrates the structure of the Com & Go system, including its main classes, attributes, methods, and relationships. It provides a visual representation of how the different classes are organized and connected within the application.
 
 \<p align="center">
-&#x20; \<img src="./screenshots/UML-diagram.png" alt="Com & Go UML Class Diagram" width="900">
+<img src="./screenshots/UML-diagram.png" alt="Com & Go UML Class Diagram" width="900">
 \</p>
 
 ---
@@ -170,6 +170,6 @@ The UML Class Diagram illustrates the structure of the Com & Go system, includin
 
 ---
 
-<h1 align="center">💻 COM & GO\</h1>
+<h1 align="center">💻 COM & GO</h1>
 
 <p align="center">  <strong>DEVELOPED BY DAKYLAH – TEAM 5</strong>   <br>   <strong>BSIT 2112 | OOP101</strong> </p>
