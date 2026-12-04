@@ -1,11 +1,11 @@
-<h1 align="center">💻 COM & GO\</h1>
+<h1 align="center">💻 COM & GO</h1>
 
 <h3 align="center">Computer Laboratory Monitoring and Student Usage Management System</h3>
 
 <p align="center">
-<strong>A Java-Based Computer Laboratory Management System\</strong>
+<strong>A Java-Based Computer Laboratory Management System</strong>
 
-\</p>
+</p>
 
 ---
 
@@ -122,9 +122,9 @@ The project addresses the following problems:
 
 The UML Class Diagram illustrates the structure of the Com & Go system, including its main classes, attributes, methods, and relationships. It provides a visual representation of how the different classes are organized and connected within the application.
 
-\<p align="center">
+<p align="center">
 <img src="./screenshots/UML-diagram.png" alt="Com & Go UML Class Diagram" width="900">
-\</p>
+</p>
 
 ---
 
